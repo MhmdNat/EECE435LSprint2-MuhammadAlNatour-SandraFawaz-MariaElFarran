@@ -2,13 +2,16 @@
 from pathlib import Path
 import os
 import sqlite3
+import sys
 import click
 from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import HTTPException
-from auth import log_event, login, roles_allowed, seed_demo_users
-from database import close_db, initialize
-from errors import APIError
-from playbooks import ActionRepository, PlaybookRepository
+# The shared package (Service 1/5 clients) lives one level up, in muhammadalnatour/shared.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from database import close_db, get_db, initialize  # noqa: E402
+from shared.auth import configure, log_event, roles_allowed  # noqa: E402
+from shared.errors import APIError  # noqa: E402
+from playbooks import ActionRepository, PlaybookRepository  # noqa: E402
 
 PREFIX = '/muhammadalnatour'
 
@@ -20,6 +23,7 @@ def create_app(config=None):
     app.config.update(config or {})
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
+    configure(app, 'Security Playbooks', get_db)
     playbooks, actions = PlaybookRepository(), ActionRepository()
 
     @app.cli.command('init-db')
@@ -27,15 +31,6 @@ def create_app(config=None):
         """Create missing tables without deleting existing records."""
         initialize()
         click.echo('Database initialized (existing data preserved).')
-
-    @app.cli.command('seed-demo-users')
-    @click.option('--password', prompt=True, hide_input=True, confirmation_prompt=True)
-    def seed_command(password):
-        """Add local development users; existing users are not overwritten."""
-        if len(password) < 12:
-            raise click.ClickException('Use at least 12 characters.')
-        seed_demo_users(password)
-        click.echo('Local demo users ready; see README for usernames and roles.')
 
     @app.errorhandler(APIError)
     def api_error(error):
@@ -53,10 +48,6 @@ def create_app(config=None):
     def unexpected_error(error):
         app.logger.exception('Unexpected error')
         return jsonify(status='error', message='Internal server error'), 500
-
-    @app.post(PREFIX + '/dev/login')
-    def local_login():
-        return jsonify(status='success', data=login(request.get_json()))
 
     @app.post(PREFIX + '/playbooks')
     @roles_allowed('admin')

@@ -1,32 +1,28 @@
 """Service 4 threat checks (Muhammad Al Natour). Developer tests, not student screenshot evidence."""
 from pathlib import Path
-import sqlite3
 import tempfile
 import unittest
 from app import PREFIX, create_app
-from auth import seed_demo_users
-from database import get_db, initialize
+from database import initialize
+from shared.testing import issue, test_config
 
-PASSWORD = 'Temporary-test-password-42!'
 THREAT = dict(threat_type='IP Address', threat_value='185.220.101.4', description='Tor exit node used in brute force',
               severity='High', source='AbuseIPDB')
-USERS = {'admin': 'muhammad_admin', 'analyst': 'demo_analyst', 'employee': 'demo_employee', 'auditor': 'demo_auditor'}
+USERS = {'admin': 'seed_admin', 'analyst': 'seed_analyst', 'employee': 'seed_employee',
+         'auditor': 'seed_auditor'}
 SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
 
 
 class ThreatTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.app = create_app({'TESTING': True, 'DATABASE': str(Path(self.directory.name) / 'test.db')})
+        self.app = create_app(test_config(str(Path(self.directory.name) / 'test.db')))
         self.client = self.app.test_client()
+        self.audit = self.app.config['AUDIT']
         with self.app.app_context():
             initialize()
-            seed_demo_users(PASSWORD)
-        self.tokens = {}
-        for role, username in USERS.items():
-            response = self.client.post(PREFIX + '/dev/login', json={'username': username, 'password': PASSWORD})
-            self.assertEqual(response.status_code, 200)
-            self.tokens[role] = response.json['data']['access_token']
+        identity = self.app.config['IDENTITY']
+        self.tokens = {role: identity.token(username) for role, username in USERS.items()}
 
     def tearDown(self):
         self.directory.cleanup()
@@ -49,12 +45,9 @@ class ThreatTests(unittest.TestCase):
         self.assertEqual(response.json['data']['threat_value'], '185.220.101.4')
         self.assertEqual(self.call('DELETE', f'/threats/{threat_id}').status_code, 200)
         self.assertEqual(self.call('GET', f'/threats/{threat_id}').status_code, 404)
-        with self.app.app_context():
-            actions = [row[0] for row in get_db().execute(
-                "SELECT action FROM logs WHERE action LIKE 'THREAT_%' ORDER BY id")]
-            self.assertEqual(actions, ['THREAT_CREATED', 'THREAT_UPDATED', 'THREAT_DELETED'])
-            with self.assertRaises(sqlite3.IntegrityError):
-                get_db().execute("UPDATE logs SET description='changed'")
+        actions = [event['action'] for event in self.audit.events if event['action'].startswith('THREAT_')]
+        self.assertEqual(actions, ['THREAT_CREATED', 'THREAT_UPDATED', 'THREAT_DELETED'])
+        self.assertTrue(all(event['user_id'] == 1 for event in self.audit.events))
 
     def test_type_specific_validation_and_normalisation(self):
         domain = self.create(threat_type='Domain', threat_value='EVIL-Login.COM.')
@@ -126,9 +119,13 @@ class ThreatTests(unittest.TestCase):
     def test_authentication_errors(self):
         self.assertEqual(self.call('GET', role=None).status_code, 401)
         self.assertEqual(self.client.get(PREFIX + '/threats', headers={'Authorization': 'Bearer fake'}).status_code, 401)
-        response = self.client.post(PREFIX + '/dev/login', json={'username': 'muhammad_admin', 'password': 'wrong'})
-        self.assertEqual(response.status_code, 401)
-        self.assertEqual(response.json['status'], 'error')
+        forged = issue(1, 'seed_admin', 'Security Administrator').rsplit('.', 1)[0] + '.forged'
+        self.assertEqual(self.client.get(PREFIX + '/threats', headers={'Authorization': 'Bearer ' + forged}).status_code, 401)
+        expired = issue(1, 'seed_admin', 'Security Administrator', minutes=-5)
+        self.assertEqual(self.client.get(PREFIX + '/threats', headers={'Authorization': 'Bearer ' + expired}).status_code, 401)
+        suspended = self.app.config['IDENTITY'].token('seed_suspended')
+        response = self.client.get(PREFIX + '/threats', headers={'Authorization': 'Bearer ' + suspended})
+        self.assertEqual((response.status_code, response.json['status']), (403, 'error'))
 
 
 if __name__ == '__main__':

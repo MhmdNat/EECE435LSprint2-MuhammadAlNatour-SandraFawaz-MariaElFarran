@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from ipaddress import ip_address
 import re
 from database import get_db
-from errors import APIError
+from shared.errors import APIError
 
 TYPES = ('IP Address', 'Domain', 'File Hash', 'Malware Signature', 'Other')
 SEVERITIES = ('Low', 'Medium', 'High', 'Critical')

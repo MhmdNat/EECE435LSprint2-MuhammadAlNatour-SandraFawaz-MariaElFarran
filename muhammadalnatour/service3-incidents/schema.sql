@@ -1,19 +1,6 @@
 -- Service 3: Incident Management (Muhammad Al Natour).
--- users/auth_sessions/logs are local integration scaffolding until Services 1 and 5 are wired in.
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY,
-    full_name TEXT NOT NULL,
-    username TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK(role IN ('admin','analyst','employee','auditor')),
-    account_status TEXT NOT NULL DEFAULT 'Active'
-        CHECK(account_status IN ('Active','Inactive','Suspended'))
-);
-CREATE TABLE IF NOT EXISTS auth_sessions (
-    token_hash TEXT PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    expires_at INTEGER NOT NULL
-);
+-- User IDs are Service 1 user_id values (another service's database, so no local FKs).
+-- Audit events are delivered to Service 5 through audit_outbox.
 CREATE TABLE IF NOT EXISTS incidents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL CHECK(length(trim(title)) > 0),
@@ -22,10 +9,10 @@ CREATE TABLE IF NOT EXISTS incidents (
         ('Malware','Unauthorized Access','Phishing','Data Leakage','Account Compromise',
          'Denial of Service','Other')),
     severity TEXT NOT NULL CHECK(severity IN ('Low','Medium','High','Critical')),
-    reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    reporter_id INTEGER NOT NULL,
     -- Assets are owned by Service 2, so this is a cross-service reference without a local FK.
     affected_asset_id INTEGER,
-    assigned_analyst_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    assigned_analyst_id INTEGER,
     status TEXT NOT NULL DEFAULT 'Open' CHECK(status IN
         ('Open','Under Investigation','Mitigated','Resolved','Closed')),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -35,7 +22,7 @@ CREATE TABLE IF NOT EXISTS incidents (
 CREATE TABLE IF NOT EXISTS investigation_notes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     incident_id INTEGER NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
-    analyst_id INTEGER NOT NULL REFERENCES users(id),
+    analyst_id INTEGER NOT NULL,
     content TEXT NOT NULL CHECK(length(trim(content)) > 0),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -44,19 +31,14 @@ CREATE TABLE IF NOT EXISTS incident_status_history (
     incident_id INTEGER NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
     from_status TEXT,
     to_status TEXT NOT NULL,
-    changed_by INTEGER NOT NULL REFERENCES users(id),
+    changed_by INTEGER NOT NULL,
     changed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_notes_incident ON investigation_notes(incident_id);
 CREATE INDEX IF NOT EXISTS idx_history_incident ON incident_status_history(incident_id);
-CREATE TABLE IF NOT EXISTS logs (
+-- Audit events waiting to be delivered to Service 5 (POST /logs); emptied as they are delivered.
+CREATE TABLE IF NOT EXISTS audit_outbox (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER REFERENCES users(id),
-    action TEXT NOT NULL,
-    description TEXT NOT NULL,
-    severity_level TEXT NOT NULL CHECK(severity_level IN ('Information','Warning','Error','Critical')),
-    related_service TEXT NOT NULL DEFAULT 'Incident Management',
+    payload TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TRIGGER IF NOT EXISTS logs_no_update BEFORE UPDATE ON logs
-BEGIN SELECT RAISE(ABORT, 'Audit records cannot be modified'); END;

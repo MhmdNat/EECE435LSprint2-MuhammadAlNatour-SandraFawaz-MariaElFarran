@@ -1,32 +1,27 @@
 """Functional checks (Muhammad Al Natour). Developer tests, not student screenshot evidence."""
 from pathlib import Path
-import sqlite3
 import tempfile
 import unittest
 from app import PREFIX, create_app
-from auth import seed_demo_users
-from database import get_db, initialize
+from database import initialize
+from shared.testing import issue, test_config
 
-PASSWORD = 'Temporary-test-password-42!'
 INCIDENT = dict(title='Phishing email to finance', description='Credential harvesting link reported',
                 category='Phishing', severity='High', affected_asset_id=1)
-USERS = {'admin': 'muhammad_admin', 'analyst': 'demo_analyst', 'employee': 'demo_employee',
-         'auditor': 'demo_auditor', 'analyst2': 'demo_analyst2'}
+USERS = {'admin': 'seed_admin', 'analyst': 'seed_analyst', 'employee': 'seed_employee',
+         'auditor': 'seed_auditor', 'analyst2': 'seed_analyst2'}
 
 
 class Service3Tests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.app = create_app({'TESTING': True, 'DATABASE': str(Path(self.directory.name) / 'test.db')})
+        self.app = create_app(test_config(str(Path(self.directory.name) / 'test.db')))
         self.client = self.app.test_client()
+        self.audit = self.app.config['AUDIT']
         with self.app.app_context():
             initialize()
-            seed_demo_users(PASSWORD)
-        self.tokens = {}
-        for role, username in USERS.items():
-            response = self.client.post(PREFIX + '/dev/login', json={'username': username, 'password': PASSWORD})
-            self.assertEqual(response.status_code, 200)
-            self.tokens[role] = response.json['data']['access_token']
+        identity = self.app.config['IDENTITY']
+        self.tokens = {role: identity.token(username) for role, username in USERS.items()}
 
     def tearDown(self):
         self.directory.cleanup()
@@ -83,9 +78,7 @@ class Service3Tests(unittest.TestCase):
         self.assertEqual(self.call('PUT', f'/incidents/{incident_id}/assign', 'analyst',
                                    json={'analyst_id': 2}).status_code, 403)
         self.call('PUT', f'/incidents/{incident_id}/assign', json={'analyst_id': 2})
-        with self.app.app_context():
-            count = get_db().execute("SELECT count(*) FROM logs WHERE action='INCIDENT_ASSIGNED'").fetchone()[0]
-        self.assertEqual(count, 1)
+        self.assertEqual(len(self.audit.actions('INCIDENT_ASSIGNED')), 1)
 
     def test_role_matrix_and_record_visibility(self):
         mine = self.create()
@@ -103,11 +96,9 @@ class Service3Tests(unittest.TestCase):
         self.assertEqual(self.status(mine, 'Under Investigation', 'analyst2').status_code, 403)
         self.assertEqual(self.status(mine, 'Under Investigation', 'employee').status_code, 403)
         self.assertEqual(self.call('POST', f'/incidents/{mine}/notes', 'auditor', json={'content': 'x'}).status_code, 403)
-        with self.app.app_context():
-            denied = get_db().execute("SELECT count(*) FROM logs WHERE action='PERMISSION_DENIED'").fetchone()[0]
-            self.assertGreaterEqual(denied, 8)
-            with self.assertRaises(sqlite3.IntegrityError):
-                get_db().execute("UPDATE logs SET description='changed'")
+        denied = self.audit.actions('PERMISSION_DENIED')
+        self.assertGreaterEqual(len(denied), 8)
+        self.assertTrue(all(event['user_id'] for event in denied))
 
     def test_create_validation(self):
         cases = [{'title': ''}, {'title': '   '}, {'severity': 'Extreme'}, {'category': 'Spam'},
@@ -127,9 +118,13 @@ class Service3Tests(unittest.TestCase):
     def test_authentication_and_not_found(self):
         self.assertEqual(self.call('GET', role=None).status_code, 401)
         self.assertEqual(self.client.get(PREFIX + '/incidents', headers={'Authorization': 'Bearer fake'}).status_code, 401)
-        response = self.client.post(PREFIX + '/dev/login', json={'username': 'muhammad_admin', 'password': 'wrong'})
-        self.assertEqual(response.status_code, 401)
-        self.assertEqual(response.json['status'], 'error')
+        forged = issue(1, 'seed_admin', 'Security Administrator').rsplit('.', 1)[0] + '.forged'
+        self.assertEqual(self.client.get(PREFIX + '/incidents', headers={'Authorization': 'Bearer ' + forged}).status_code, 401)
+        expired = issue(1, 'seed_admin', 'Security Administrator', minutes=-5)
+        self.assertEqual(self.client.get(PREFIX + '/incidents', headers={'Authorization': 'Bearer ' + expired}).status_code, 401)
+        suspended = self.app.config['IDENTITY'].token('seed_suspended')
+        response = self.client.get(PREFIX + '/incidents', headers={'Authorization': 'Bearer ' + suspended})
+        self.assertEqual((response.status_code, response.json['status']), (403, 'error'))
         self.assertEqual(self.call('GET', '/incidents/999').status_code, 404)
         self.assertEqual(self.call('GET', '/incidents/abc').status_code, 404)
         self.assertEqual(self.call('DELETE', '/incidents').status_code, 405)

@@ -1,7 +1,8 @@
 """Playbook/response action validation, ordering rules and persistence (Muhammad Al Natour)."""
 from datetime import datetime, timezone
+from flask import current_app
 from database import get_db
-from errors import APIError
+from shared.errors import APIError
 
 CATEGORIES = ('Malware', 'Unauthorized Access', 'Phishing', 'Data Leakage', 'Account Compromise',
               'Denial of Service', 'Other')
@@ -43,8 +44,8 @@ def choice(value, name, choices):
 
 def assignable_user(user_id):
     """Only active administrators or analysts can carry out response actions."""
-    user = get_db().execute('SELECT role, account_status FROM users WHERE id = ?',
-                            (positive_int(user_id, 'assigned_user_id'),)).fetchone()
+    # Users are owned by Service 1, so the assignee is checked there.
+    user = current_app.config['IDENTITY'].get_user(positive_int(user_id, 'assigned_user_id'))
     if user is None:
         raise APIError('Assigned user not found', 404)
     if user['role'] not in ('admin', 'analyst') or user['account_status'] != 'Active':

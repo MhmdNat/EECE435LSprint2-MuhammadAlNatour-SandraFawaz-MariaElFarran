@@ -4,29 +4,25 @@ import sqlite3
 import tempfile
 import unittest
 from app import PREFIX, create_app
-from auth import seed_demo_users
 from database import get_db, initialize
+from shared.testing import issue, test_config
 
-PASSWORD = 'Temporary-test-password-42!'
 PLAYBOOK = dict(name='Phishing Response', description='Contain and eradicate a phishing campaign',
                 incident_category='Phishing', severity='High')
-USERS = {'admin': 'muhammad_admin', 'analyst': 'demo_analyst', 'employee': 'demo_employee',
-         'auditor': 'demo_auditor', 'analyst2': 'demo_analyst2'}
+USERS = {'admin': 'seed_admin', 'analyst': 'seed_analyst', 'employee': 'seed_employee',
+         'auditor': 'seed_auditor', 'analyst2': 'seed_analyst2'}
 
 
 class PlaybookTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.app = create_app({'TESTING': True, 'DATABASE': str(Path(self.directory.name) / 'test.db')})
+        self.app = create_app(test_config(str(Path(self.directory.name) / 'test.db')))
         self.client = self.app.test_client()
+        self.audit = self.app.config['AUDIT']
         with self.app.app_context():
             initialize()
-            seed_demo_users(PASSWORD)
-        self.tokens = {}
-        for role, username in USERS.items():
-            response = self.client.post(PREFIX + '/dev/login', json={'username': username, 'password': PASSWORD})
-            self.assertEqual(response.status_code, 200)
-            self.tokens[role] = response.json['data']['access_token']
+        identity = self.app.config['IDENTITY']
+        self.tokens = {role: identity.token(username) for role, username in USERS.items()}
 
     def tearDown(self):
         self.directory.cleanup()
@@ -107,10 +103,9 @@ class PlaybookTests(unittest.TestCase):
         self.assertEqual([row['to_status'] for row in history], ['Pending', 'In Progress', 'Completed'])
         self.assertEqual(self.call('GET', '/actions/999/history').status_code, 404)
         with self.app.app_context():
-            for table in ('action_history', 'logs'):
-                with self.assertRaises(sqlite3.IntegrityError):
-                    get_db().execute(f'UPDATE {table} SET changed_by = 0' if table == 'action_history'
-                                     else "UPDATE logs SET description = 'x'")
+            with self.assertRaises(sqlite3.IntegrityError):
+                get_db().execute('UPDATE action_history SET changed_by = 0')
+        self.assertEqual(len(self.audit.actions('PLAYBOOK_DELETED')), 1)
 
     def test_validation_and_duplicates(self):
         cases = [{'name': ''}, {'incident_category': 'Spam'}, {'severity': 'Extreme'}, {'description': None},
@@ -147,8 +142,13 @@ class PlaybookTests(unittest.TestCase):
             self.assertEqual(self.call('POST', '/playbooks/1/actions', role,
                                        json={'action_description': 'x', 'step_number': 9}).status_code, 403)
         self.assertEqual(self.call('GET', role=None).status_code, 401)
-        response = self.client.post(PREFIX + '/dev/login', json={'username': 'muhammad_admin', 'password': 'wrong'})
-        self.assertEqual((response.status_code, response.json['status']), (401, 'error'))
+        forged = issue(1, 'seed_admin', 'Security Administrator').rsplit('.', 1)[0] + '.forged'
+        self.assertEqual(self.client.get(PREFIX + '/playbooks', headers={'Authorization': 'Bearer ' + forged}).status_code, 401)
+        expired = issue(1, 'seed_admin', 'Security Administrator', minutes=-5)
+        self.assertEqual(self.client.get(PREFIX + '/playbooks', headers={'Authorization': 'Bearer ' + expired}).status_code, 401)
+        suspended = self.app.config['IDENTITY'].token('seed_suspended')
+        response = self.client.get(PREFIX + '/playbooks', headers={'Authorization': 'Bearer ' + suspended})
+        self.assertEqual((response.status_code, response.json['status']), (403, 'error'))
 
 
 if __name__ == '__main__':

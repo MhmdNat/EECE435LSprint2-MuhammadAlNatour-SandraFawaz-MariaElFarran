@@ -1,7 +1,8 @@
 """Incident validation, lifecycle rules and persistence (Muhammad Al Natour)."""
 from dataclasses import dataclass
+from flask import current_app
 from database import get_db
-from errors import APIError
+from shared.errors import APIError
 
 CATEGORIES = ('Malware', 'Unauthorized Access', 'Phishing', 'Data Leakage', 'Account Compromise',
               'Denial of Service', 'Other')
@@ -93,8 +94,8 @@ class IncidentRepository:
         incident = self.get(incident_id)
         if incident['status'] == 'Closed':
             raise APIError('Closed incidents cannot be reassigned', 409)
-        analyst = get_db().execute('SELECT role, account_status FROM users WHERE id = ?',
-                                   (analyst_id,)).fetchone()
+        # Users are owned by Service 1, so the assignee is checked there.
+        analyst = current_app.config['IDENTITY'].get_user(analyst_id)
         if analyst is None:
             raise APIError('Analyst not found', 404)
         if analyst['role'] != 'analyst':
