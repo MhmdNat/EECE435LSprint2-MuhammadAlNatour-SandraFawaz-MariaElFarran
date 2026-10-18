@@ -1,9 +1,10 @@
+import argparse
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -115,7 +116,7 @@ def get_user_by_username(username):
         conn.close()
 
 
-def insert_user(user):
+def insert_user(user, *, account_status="Active"):
     conn = connect_to_db()
     try:
         cursor = conn.execute(
@@ -125,7 +126,7 @@ def insert_user(user):
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (user["full_name"], user["username"], user["email"],
              user["password_hash"], user["department"], user["role"],
-             "Active", utc_timestamp()),
+             account_status, utc_timestamp()),
         )
         row = conn.execute(
             """SELECT user_id, full_name, username, email, department, role,
@@ -235,6 +236,52 @@ def login_user(identifier, password):
         conn.close()
 
 
-if __name__ == "__main__":
+def seed_test_users():
+    password = os.environ.get("SEED_PASSWORD")
+    if password is None:
+        print("SEED_PASSWORD is required; no changes made.")
+        return 1
+    if not password.strip() or len(password) < 12:
+        print("SEED_PASSWORD must be nonblank and at least 12 characters; no changes made.")
+        return 1
+
+    accounts = (
+        ("seed_admin", "Security Administrator", "Active"),
+        ("seed_analyst", "Security Analyst", "Active"),
+        ("seed_employee", "Regular Employee/User", "Active"),
+        ("seed_auditor", "Auditor", "Active"),
+        ("seed_inactive", "Regular Employee/User", "Inactive"),
+        ("seed_suspended", "Regular Employee/User", "Suspended"),
+    )
     create_db_table()
-    print("Users table is ready.")
+    for username, role, status in accounts:
+        user = {
+            "full_name": "Seed " + username.removeprefix("seed_").capitalize(),
+            "username": username,
+            "email": username + "@example.com",
+            "password_hash": generate_password_hash(password),
+            "department": "Security",
+            "role": role,
+        }
+        try:
+            insert_user(user, account_status=status)
+        except DuplicateUserError:
+            print(f"{username}: skipped")
+        else:
+            print(f"{username}: created")
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed-test-users", action="store_true")
+    arguments = parser.parse_args()
+    if arguments.seed_test_users:
+        try:
+            raise SystemExit(seed_test_users())
+        except sqlite3.Error:
+            print("Unable to seed test users; check the database path and write access.")
+            raise SystemExit(1) from None
+    else:
+        create_db_table()
+        print("Users table is ready.")
