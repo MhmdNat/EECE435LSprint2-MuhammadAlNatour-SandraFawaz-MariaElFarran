@@ -6,7 +6,7 @@ Every service here is **independent**: it has its own Flask app, port, SQLite da
 |---|---|---|---|
 | 3. Incident Management | `service3-incidents/` | 5003 | Implemented |
 | 4. Threat Intelligence | `service4-threats/` | 5004 | Implemented |
-| 9. Security Playbook and Response Automation | `service9-playbooks/` | 5009 | Planned |
+| 9. Security Playbook and Response Automation | `service9-playbooks/` | 5009 | Implemented |
 
 ## Planned cross-service communication
 
