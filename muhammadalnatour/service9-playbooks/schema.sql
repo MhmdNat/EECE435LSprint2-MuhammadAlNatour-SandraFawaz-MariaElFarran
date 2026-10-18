@@ -1,0 +1,47 @@
+-- Service 9: Security Playbook and Response Automation (Muhammad Al Natour).
+-- User IDs are Service 1 user_id values (another service's database, so no local FKs).
+-- Audit events are delivered to Service 5 through audit_outbox.
+CREATE TABLE IF NOT EXISTS playbooks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK(length(trim(name)) > 0),
+    description TEXT NOT NULL CHECK(length(trim(description)) > 0),
+    -- Same vocabulary as Service 3 so incidents can be matched to playbooks.
+    incident_category TEXT NOT NULL CHECK(incident_category IN
+        ('Malware','Unauthorized Access','Phishing','Data Leakage','Account Compromise',
+         'Denial of Service','Other')),
+    severity TEXT NOT NULL CHECK(severity IN ('Low','Medium','High','Critical')),
+    created_by INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS response_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    playbook_id INTEGER NOT NULL REFERENCES playbooks(id) ON DELETE CASCADE,
+    action_description TEXT NOT NULL CHECK(length(trim(action_description)) > 0),
+    step_number INTEGER NOT NULL CHECK(step_number > 0),
+    status TEXT NOT NULL DEFAULT 'Pending' CHECK(status IN ('Pending','In Progress','Completed')),
+    assigned_user_id INTEGER,
+    completed_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    UNIQUE(playbook_id, step_number)
+);
+CREATE TABLE IF NOT EXISTS action_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- No FKs on purpose: execution history survives deletion of the playbook/action.
+    action_id INTEGER NOT NULL,
+    playbook_id INTEGER NOT NULL,
+    from_status TEXT,
+    to_status TEXT NOT NULL,
+    assigned_user_id INTEGER,
+    changed_by INTEGER NOT NULL,
+    changed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_actions_playbook ON response_actions(playbook_id, step_number);
+CREATE INDEX IF NOT EXISTS idx_history_action ON action_history(action_id);
+-- Audit events waiting to be delivered to Service 5 (POST /logs); emptied as they are delivered.
+CREATE TABLE IF NOT EXISTS audit_outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    payload TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TRIGGER IF NOT EXISTS history_no_update BEFORE UPDATE ON action_history
+BEGIN SELECT RAISE(ABORT, 'Action history cannot be modified'); END;
