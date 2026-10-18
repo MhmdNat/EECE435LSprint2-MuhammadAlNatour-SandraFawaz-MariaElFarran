@@ -41,12 +41,24 @@ $env:SERVICE_USERNAME = 'svc_muhammadalnatour'
 $env:SERVICE_PASSWORD = $Password
 if (-not $env:DATABASE_PATH) { $env:DATABASE_PATH = Join-Path $SandraRoot 'database.db' }
 
+# Prefer the py launcher, then a real python.exe; a bare "python" can resolve to a stray file or Store alias.
+$launcher = Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+$launcherArgs = @('-3')
+if (-not $launcher) {
+    $launcher = Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue |
+        Where-Object { $_.Source -notlike '*WindowsApps*' } | Select-Object -First 1
+    $launcherArgs = @()
+}
+
 function Ensure-Venv($folder) {
     $python = Join-Path $folder '.venv\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $python)) {
+        if (-not $launcher) { throw 'Python 3 not found. Install it from python.org (includes the py launcher).' }
         Write-Host "Creating virtual environment in $folder"
-        & python -m venv (Join-Path $folder '.venv')
+        & $launcher.Source @launcherArgs -m venv (Join-Path $folder '.venv')
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $python)) { throw "Could not create a virtual environment in $folder" }
         & $python -m pip install -q -r (Join-Path $folder 'requirements.txt')
+        if ($LASTEXITCODE -ne 0) { throw "pip install failed in $folder" }
     }
     return $python
 }
