@@ -25,11 +25,12 @@ python app.py
 
 ## Postman
 
-1. Import `postman/Service3-MuhammadAlNatour.postman_collection.json`.
-2. Create a local environment with `demo_password` set to the password you chose. Do not commit it.
-3. Run the folders in order: **1 Authentication** → **2 Incident lifecycle** → **3 Error handling**. Logins and creates save tokens/IDs automatically.
+The shared collection is `../postman/MuhammadAlNatour.postman_collection.json`; this service is the folder **Service 3 - Incident Management**.
 
-Command-line run (same assertions): `npx newman run postman/Service3-MuhammadAlNatour.postman_collection.json --env-var demo_password=YOUR_PASSWORD`
+1. Import the collection and create a local environment with `demo_password` set to the password you chose. Do not commit it.
+2. Run the subfolders in order: **1 Authentication** → **2 Incident lifecycle** → **3 Error handling**. Logins and creates save `s3_*` tokens/IDs automatically.
+
+Command-line run, from `muhammadalnatour/`: `npx newman run postman/MuhammadAlNatour.postman_collection.json --folder "Service 3 - Incident Management (port 5003)" --env-var demo_password=YOUR_PASSWORD`
 
 ## API reference
 
