@@ -3,11 +3,12 @@ from pathlib import Path
 import os
 import sqlite3
 import click
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import HTTPException
-from auth import login, seed_demo_users
+from auth import log_event, login, roles_allowed, seed_demo_users
 from database import close_db, initialize
 from errors import APIError
+from threats import ThreatInput, ThreatRepository
 
 PREFIX = '/muhammadalnatour'
 
@@ -19,6 +20,7 @@ def create_app(config=None):
     app.config.update(config or {})
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
+    repository = ThreatRepository()
 
     @app.cli.command('init-db')
     def init_command():
@@ -55,6 +57,54 @@ def create_app(config=None):
     @app.post(PREFIX + '/dev/login')
     def local_login():
         return jsonify(status='success', data=login(request.get_json()))
+
+    @app.post(PREFIX + '/threats')
+    @roles_allowed('admin')
+    def create_threat():
+        threat = repository.create(ThreatInput.parse(request.get_json()).values, g.user['id'])
+        log_event('THREAT_CREATED', f"{threat['threat_type']} indicator {threat['id']} ({threat['severity']}) added",
+                  'Information', g.user['id'])
+        response = jsonify(status='success', message='Threat indicator created', data=threat)
+        response.headers['Location'] = f"{PREFIX}/threats/{threat['id']}"
+        return response, 201
+
+    @app.get(PREFIX + '/threats')
+    @roles_allowed('admin', 'analyst', 'auditor')
+    def list_threats():
+        data = repository.search({})
+        return jsonify(status='success', count=len(data), data=data)
+
+    @app.get(PREFIX + '/threats/search')
+    @roles_allowed('admin', 'analyst', 'auditor')
+    def search_threats():
+        if any(len(request.args.getlist(key)) != 1 for key in request.args):
+            raise APIError('Search fields cannot be repeated')
+        data = repository.search(request.args.to_dict())
+        return jsonify(status='success', count=len(data), data=data)
+
+    @app.get(PREFIX + '/threats/<int:threat_id>')
+    @roles_allowed('admin', 'analyst', 'auditor')
+    def get_threat(threat_id):
+        return jsonify(status='success', data=repository.get(threat_id))
+
+    @app.put(PREFIX + '/threats/<int:threat_id>')
+    @roles_allowed('admin')
+    def update_threat(threat_id):
+        repository.get(threat_id)
+        values = ThreatInput.parse(request.get_json(), partial=True).values
+        before, after = repository.update(threat_id, values)
+        changes = ', '.join(f'{key}: {before[key]} -> {after[key]}' for key in values if before[key] != after[key])
+        log_event('THREAT_UPDATED', f'Threat {threat_id} updated ({changes or "no changes"})',
+                  'Information', g.user['id'])
+        return jsonify(status='success', message='Threat indicator updated', data=after)
+
+    @app.delete(PREFIX + '/threats/<int:threat_id>')
+    @roles_allowed('admin')
+    def delete_threat(threat_id):
+        threat = repository.delete(threat_id)
+        log_event('THREAT_DELETED', f"Threat {threat_id} ({threat['threat_type']} {threat['threat_value']}) deleted",
+                  'Warning', g.user['id'])
+        return jsonify(status='success', message='Threat indicator deleted', deleted_id=threat_id)
 
     return app
 
