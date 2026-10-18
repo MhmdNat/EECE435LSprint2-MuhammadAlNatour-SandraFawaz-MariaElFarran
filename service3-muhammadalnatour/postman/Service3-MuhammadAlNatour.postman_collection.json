@@ -1,0 +1,1295 @@
+{
+  "info": {
+    "name": "Service 3 - Incident Management - Muhammad Al Natour",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order against your own local Flask server (port 5003). Folder 1 logs in, folder 2 walks the full incident lifecycle, folder 3 demonstrates the major error cases. Local auth adapter only; integrate with team identity/audit services later."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5003",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Authentication",
+      "item": [
+        {
+          "name": "01 Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/dev/login",
+            "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 200) pm.environment.set('token_admin', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Login analyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/dev/login",
+            "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 200) pm.environment.set('token_analyst', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Login employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/dev/login",
+            "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 200) pm.environment.set('token_employee', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Login auditor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/dev/login",
+            "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 200) pm.environment.set('token_auditor', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Login analyst2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/dev/login",
+            "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_analyst2\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 200) pm.environment.set('token_analyst2', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Login with wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/dev/login",
+            "description": "Failed authentication: wrong password. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 Incident lifecycle",
+      "item": [
+        {
+          "name": "10 Employee reports incident (High)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Regular employee reports a phishing incident. Reporter is taken from the token, not the body. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employee}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 201) pm.environment.set('incident_id', pm.response.json().data.id);",
+                  "pm.test('Starts Open and unassigned', () => { const d = pm.response.json().data; pm.expect(d.status).to.eql('Open'); pm.expect(d.assigned_analyst_id).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Admin creates incident (Critical)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Administrator creates a critical malware incident. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ransomware on file server\",\n  \"description\": \"Files encrypted on the shared drive\",\n  \"category\": \"Malware\",\n  \"severity\": \"Critical\",\n  \"affected_asset_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 201) pm.environment.set('incident_id_2', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Admin retrieves all incidents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Lists every incident with status and assigned analyst. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Has count and data', () => pm.expect(pm.response.json().count).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Auditor retrieves specific incident",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}",
+            "description": "Read-only auditor retrieves full incident details including notes and status history. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_auditor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Admin assigns incident to analyst",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/assign",
+            "description": "Assigns the incident to demo_analyst (user 2). The assignee must hold the Security Analyst role. Recorded in audit logs. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"analyst_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Assigned to analyst 2', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Status -> Under Investigation (analyst)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/status",
+            "description": "Advances the lifecycle one step to Under Investigation. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Under Investigation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Status is Under Investigation', () => pm.expect(pm.response.json().data.status).to.eql('Under Investigation'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Analyst adds investigation note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/notes",
+            "description": "Assigned analyst records investigation details linked to this incident. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Analysed email headers; sender domain blocked at the mail gateway.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 Status -> Mitigated (analyst)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/status",
+            "description": "Advances the lifecycle one step to Mitigated. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Mitigated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Status is Mitigated', () => pm.expect(pm.response.json().data.status).to.eql('Mitigated'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 Status -> Resolved (analyst)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/status",
+            "description": "Advances the lifecycle one step to Resolved. Sets resolved_at. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Resolved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Status is Resolved', () => pm.expect(pm.response.json().data.status).to.eql('Resolved'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 Status -> Closed (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/status",
+            "description": "Advances the lifecycle one step to Closed. Only a Security Administrator may close. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Status is Closed', () => pm.expect(pm.response.json().data.status).to.eql('Closed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 Employee tracks own incident",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}",
+            "description": "Reporter tracks the final status, notes and status history of their incident. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employee}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Closed with notes and full history', () => { const d = pm.response.json().data; pm.expect(d.status).to.eql('Closed'); pm.expect(d.investigation_notes.length).to.be.at.least(1); pm.expect(d.status_history.length).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 Error handling",
+      "item": [
+        {
+          "name": "30 No token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Authentication error: missing Authorization header. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 Invalid token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Authentication error: unknown bearer token. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "not-a-real-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 Missing required fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Validation error: description, category, severity and affected_asset_id missing. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employee}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Only a title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 Invalid severity value",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Validation error: severity must be Low, Medium, High or Critical. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employee}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"Extreme\",\n  \"affected_asset_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 Malformed JSON body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Validation error: body is not valid JSON. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employee}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"broken\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 Incident not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents/999999",
+            "description": "Resource error: incident ID does not exist. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 Auditor tries to create incident",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Permission error: auditors are read-only. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_auditor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "37 Analyst tries to list all incidents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents",
+            "description": "Permission error: analysts may only view assigned incidents. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 Employee views another user's incident",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id_2}}",
+            "description": "Permission error: employees can only view incidents they reported. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employee}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 Analyst tries to assign incident",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id_2}}/assign",
+            "description": "Permission error: only administrators assign incidents. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"analyst_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "40 Assign to non-analyst user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id_2}}/assign",
+            "description": "Validation error: user 3 is a Regular Employee, not a Security Analyst. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"analyst_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 Invalid transition Open -> Closed",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id_2}}/status",
+            "description": "Lifecycle error: an incident cannot skip investigation steps. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 Unassigned analyst updates status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/status",
+            "description": "Permission error: demo_analyst2 is not assigned to this incident. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43 Note on closed incident",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/muhammadalnatour/incidents/{{incident_id}}/notes",
+            "description": "Conflict: closed incidents no longer accept investigation notes. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Late note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
