@@ -2,30 +2,20 @@
 
 Python/Flask + SQLite. All routes use the `/muhammadalnatour` prefix. Runs on port **5004**.
 
-## Run locally
+## Run
 
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m flask --app app init-db
-python -m flask --app app seed-demo-users
-python app.py
-```
+See [`../README.md`](../README.md) for configuration and how to start all services together. This service listens on port **5004**; its database path can be overridden with `THREAT_DATABASE`.
 
-`seed-demo-users` asks for a password (at least 12 characters), stored only as a salted hash. Demo accounts: `muhammad_admin` (Administrator, id 1), `demo_analyst` (Analyst, 2), `demo_employee` (Employee, 3), `demo_auditor` (Auditor, 4).
+Authentication is done by **Service 1** (Sandra Fawaz): log in with `POST /users/login` there and send the returned JWT as `Authorization: Bearer <token>`.
 
 ## Postman
 
-Use the folder **Service 4 - Threat Intelligence** in `../postman/MuhammadAlNatour.postman_collection.json`, with `demo_password` set in a local environment. Run **1 Authentication** → **2 Threat indicators** → **3 Error handling**. Logins and creates save `s4_*` variables automatically. Threat values are generated per run, so the folder can be re-run without hitting the duplicate rule.
-
-Command line, from `muhammadalnatour/`: `npx newman run postman/MuhammadAlNatour.postman_collection.json --folder "Service 4 - Threat Intelligence (port 5004)" --env-var demo_password=YOUR_PASSWORD`
+In `../postman/MuhammadAlNatour.postman_collection.json`, run folder **0 Setup - Service 1 login** first, then **Service 4 - Threat Intelligence (port 5004)** top to bottom. The last request checks that this service's audit events reached Service 5.
 
 ## API reference
 
 | API | Method and path | Allowed roles | Success |
 |---|---|---|---|
-| Local login | `POST /dev/login` | anyone | 200 |
 | Add threat | `POST /threats` | Admin | 201 |
 | List threats | `GET /threats` | Admin, Analyst, Auditor | 200 |
 | Get threat | `GET /threats/{id}` | Admin, Analyst, Auditor | 200 |
@@ -85,23 +75,18 @@ All errors use `{"status": "error", "message": "..."}`.
 | Code | Meaning |
 |---|---|
 | 400 | Missing/unknown fields, invalid type/severity, bad IP/domain/hash format, read-only field on update, bad search |
-| 401 | Missing, invalid or expired token; failed login; inactive/suspended account |
-| 403 | Role not allowed |
+| 401 | Missing, invalid or expired token (checked against Service 1) |
+| 403 | Account inactive/suspended in Service 1; role not allowed |
 | 404 | Threat not found, or unknown route |
 | 409 | Duplicate threat type + value |
 | 415 | Body sent without a JSON Content-Type |
 | 500 | Unexpected server error; no internal details returned |
+| 503 | Service 1 or the service account is unavailable, so the request cannot be verified |
 
 ## Design
 
 - `ThreatInput` validates and normalises input; `ThreatRepository` handles persistence and search; `app.py` holds routes and authorization. SQL values are always bound with placeholders, and column names come only from fixed allowlists.
-- Create, update and delete are written to the append-only `logs` table (a trigger blocks updates), as are failed logins and permission denials.
-
-## Integration still to do
-
-- Replace `/dev/login` and the local `users` table with Service 1 token verification.
-- Send audit events to Service 5 instead of the local `logs` table.
-- Let Service 3 query indicators during incident investigation (planned lookup endpoint).
+- Tables: `threats`, plus `audit_outbox`. `created_by` is a Service 1 `user_id`.
 
 ## Tests
 
@@ -110,3 +95,8 @@ python -m unittest discover -s tests -v
 ```
 
 AI assistance: developed with help from Claude (Anthropic). Record the extent of AI use in the report.
+
+## Cross-service calls
+
+- **Service 1**: every request: verify the JWT, then confirm the user is still Active (`GET /users/{username}`). 
+- **Service 5**: creates, changes, and every authentication/permission failure are sent to `POST /logs` (queued in `audit_outbox` if Service 5 is down).

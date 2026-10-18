@@ -2,38 +2,20 @@
 
 Python/Flask + SQLite. All routes use the `/muhammadalnatour` prefix. Runs on port **5009**.
 
-## Run locally
+## Run
 
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m flask --app app init-db
-python -m flask --app app seed-demo-users
-python app.py
-```
+See [`../README.md`](../README.md) for configuration and how to start all services together. This service listens on port **5009**; its database path can be overridden with `PLAYBOOK_DATABASE`.
 
-`seed-demo-users` asks for a password (at least 12 characters), stored only as a salted hash. Demo accounts:
-
-| Username | Role | User ID |
-|---|---|---|
-| `muhammad_admin` | Security Administrator | 1 |
-| `demo_analyst` | Security Analyst | 2 |
-| `demo_employee` | Regular Employee/User | 3 |
-| `demo_auditor` | Auditor | 4 |
-| `demo_analyst2` | Security Analyst (used to show "assigned to another user") | 5 |
+Authentication is done by **Service 1** (Sandra Fawaz): log in with `POST /users/login` there and send the returned JWT as `Authorization: Bearer <token>`.
 
 ## Postman
 
-Use the folder **Service 9 - Security Playbooks** in `../postman/MuhammadAlNatour.postman_collection.json`, with `demo_password` set in a local environment. Run **1 Authentication** → **2 Playbooks and response actions** → **3 Error handling**. IDs are saved as `s9_*` variables. Playbook names include a timestamp, so the folder can be re-run.
-
-Command line, from `muhammadalnatour/`: `npx newman run postman/MuhammadAlNatour.postman_collection.json --folder "Service 9 - Security Playbooks (port 5009)" --env-var demo_password=YOUR_PASSWORD`
+In `../postman/MuhammadAlNatour.postman_collection.json`, run folder **0 Setup - Service 1 login** first, then **Service 9 - Security Playbooks (port 5009)** top to bottom. The last request checks that this service's audit events reached Service 5.
 
 ## API reference
 
 | API | Method and path | Allowed roles | Success |
 |---|---|---|---|
-| Local login | `POST /dev/login` | anyone | 200 |
 | Create playbook | `POST /playbooks` | Admin | 201 |
 | List playbooks | `GET /playbooks` | Admin, Analyst, Auditor | 200 |
 | Get playbook | `GET /playbooks/{id}` | Admin, Analyst, Auditor | 200 |
@@ -90,24 +72,19 @@ All errors use `{"status": "error", "message": "..."}`.
 | Code | Meaning |
 |---|---|
 | 400 | Missing/unknown fields, invalid category/severity/status, bad step number, invalid assignee role, bad or misplaced `completed_at`, bad filter |
-| 401 | Missing, invalid or expired token; failed login; inactive/suspended account |
-| 403 | Role not allowed; action assigned to another user; analyst assigning someone else |
+| 401 | Missing, invalid or expired token (checked against Service 1) |
+| 403 | Account inactive/suspended in Service 1; role not allowed; action assigned to another user; analyst assigning someone else |
 | 404 | Playbook, action or assignee not found, or unknown route |
 | 409 | Duplicate playbook name or step number, invalid transition, earlier step not completed, completed action changed |
 | 415 | Body sent without a JSON Content-Type |
 | 500 | Unexpected server error; no internal details returned |
+| 503 | Service 1 or the service account is unavailable, so the request cannot be verified |
 
 ## Design
 
 - `PlaybookRepository` and `ActionRepository` hold validation, workflow rules and persistence; `app.py` holds routes and authorization. SQL values are bound with placeholders.
 - `response_actions.playbook_id` → `playbooks.id` (`ON DELETE CASCADE`); `assigned_user_id` → `users.id`. `UNIQUE(playbook_id, step_number)` enforces ordering. `action_history` deliberately has no foreign keys, so execution history outlives deletion.
-- Playbook/action changes, failed logins and permission denials go to the append-only `logs` table.
-
-## Integration still to do
-
-- Replace `/dev/login` and the local `users` table with Service 1 token verification.
-- Send audit events to Service 5 instead of the local `logs` table.
-- Service 3 can call `GET /playbooks?incident_category=...&severity=...` to suggest a playbook for an incident.
+- `created_by`, `assigned_user_id` and `changed_by` are Service 1 `user_id` values (no local FKs).
 
 ## Tests
 
@@ -116,3 +93,8 @@ python -m unittest discover -s tests -v
 ```
 
 AI assistance: developed with help from Claude (Anthropic). Record the extent of AI use in the report.
+
+## Cross-service calls
+
+- **Service 1**: every request: verify the JWT, then confirm the user is still Active (`GET /users/{username}`). Assignee checks use `GET /users`.
+- **Service 5**: creates, changes, and every authentication/permission failure are sent to `POST /logs` (queued in `audit_outbox` if Service 5 is down).
