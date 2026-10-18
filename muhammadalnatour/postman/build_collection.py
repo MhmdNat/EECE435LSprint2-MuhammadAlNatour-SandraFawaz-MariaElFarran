@@ -190,6 +190,109 @@ s4_errors = [
        400, 'analyst'),
 ]
 
+# ---------------- Service 9: Security Playbooks ----------------
+S9 = '{{s9_url}}'
+
+
+def s9(name, method, path, desc, status, role=None, body=None, **kwargs):
+    token = '{{s9_token_' + role + '}}' if role else None
+    return req(name, method, path, desc, status, token, body, base=S9, **kwargs)
+
+
+def keep(var, field='id'):
+    return f"if (pm.response.code === 201) pm.environment.set('{var}', pm.response.json().data.{field});"
+
+
+def step_body(step, text):
+    return {'action_description': text, 'step_number': step}
+
+
+def action_status(value):
+    return f"pm.test('Status is {value}', () => pm.expect(pm.response.json().data.status).to.eql('{value}'));"
+
+
+s9_auth = [login('01', 'admin', 'muhammad_admin', 's9'), login('02', 'analyst', 'demo_analyst', 's9'),
+           login('03', 'employee', 'demo_employee', 's9'), login('04', 'auditor', 'demo_auditor', 's9'),
+           login('05', 'analyst2', 'demo_analyst2', 's9')]
+
+s9_main = [
+    s9('10 Create playbook (Phishing, High)', 'POST', '/playbooks',
+       'Administrator creates a response playbook for a category and severity. Name gets a timestamp so reruns stay unique.',
+       201, 'admin', {'name': 'Phishing Response {{$timestamp}}', 'description': 'Contain, eradicate and recover from a phishing campaign',
+                      'incident_category': 'Phishing', 'severity': 'High'},
+       tests=[keep('s9_playbook_id'), keep('s9_playbook_name', 'name')]),
+    s9('11 Create playbook (Malware, Critical)', 'POST', '/playbooks', 'Second playbook, deleted later in this folder.', 201, 'admin',
+       {'name': 'Ransomware Response {{$timestamp}}', 'description': 'Isolate hosts and restore from backups',
+        'incident_category': 'Malware', 'severity': 'Critical'}, tests=[keep('s9_playbook_2')]),
+    s9('12 Analyst adds step 2 (out of order)', 'POST', '/playbooks/{{s9_playbook_id}}/actions',
+       'Steps can be added in any order; they are always returned sorted by step_number.', 201, 'analyst',
+       step_body(2, 'Block the sender domain at the mail gateway'), tests=[keep('s9_action_2')]),
+    s9('13 Admin adds step 1', 'POST', '/playbooks/{{s9_playbook_id}}/actions', 'Adds the first response step.', 201, 'admin',
+       step_body(1, 'Identify and quarantine the phishing emails'), tests=[keep('s9_action_1')]),
+    s9('14 Analyst adds step 3', 'POST', '/playbooks/{{s9_playbook_id}}/actions', 'Adds the final step.', 201, 'analyst',
+       step_body(3, 'Reset credentials of affected users'), tests=[keep('s9_action_3')]),
+    s9('15 Analyst retrieves all playbooks', 'GET', '/playbooks', 'Lists playbooks with their action_count.', 200, 'analyst'),
+    s9('16 Filter playbooks by category and severity', 'GET', '/playbooks?incident_category=Phishing&severity=High',
+       'Finds playbooks matching an incident (used for Service 3 integration).', 200, 'auditor',
+       tests=["pm.test('Only Phishing/High', () => pm.response.json().data.forEach(p => { "
+              "pm.expect(p.incident_category).to.eql('Phishing'); pm.expect(p.severity).to.eql('High'); }));"]),
+    s9('17 Auditor retrieves specific playbook', 'GET', '/playbooks/{{s9_playbook_id}}',
+       'Returns the playbook with ordered response actions and progress.', 200, 'auditor',
+       tests=["pm.test('Actions ordered 1,2,3', () => pm.expect(pm.response.json().data.response_actions.map(a => a.step_number)).to.eql([1, 2, 3]));",
+              "pm.test('Next step is 1', () => pm.expect(pm.response.json().data.progress.next_step).to.eql(1));"]),
+    s9('18 Start step 1', 'PUT', '/actions/{{s9_action_1}}/status', 'Pending -> In Progress; unassigned action is assigned to the caller.',
+       200, 'analyst', {'status': 'In Progress'},
+       tests=[action_status('In Progress'), "pm.test('Assigned to analyst 2', () => pm.expect(pm.response.json().data.assigned_user_id).to.eql(2));"]),
+    s9('19 Complete step 1', 'PUT', '/actions/{{s9_action_1}}/status', 'In Progress -> Completed; completion date set automatically.',
+       200, 'analyst', {'status': 'Completed'},
+       tests=[action_status('Completed'), "pm.test('completed_at set', () => pm.expect(pm.response.json().data.completed_at).to.be.a('string'));"]),
+    s9('20 Start step 2', 'PUT', '/actions/{{s9_action_2}}/status', 'Allowed now that step 1 is completed.', 200, 'analyst',
+       {'status': 'In Progress'}, tests=[action_status('In Progress')]),
+    s9('21 Complete step 2 with completion date', 'PUT', '/actions/{{s9_action_2}}/status',
+       'Explicit ISO 8601 completed_at (must not be in the future or before the action was created).', 200, 'analyst',
+       {'status': 'Completed', 'completed_at': '{{s9_now}}'}, pre=["pm.variables.set('s9_now', new Date().toISOString());"],
+       tests=[action_status('Completed')]),
+    s9('22 Action execution history', 'GET', '/actions/{{s9_action_1}}/history',
+       'Every change to the action is preserved: created, started, completed.', 200, 'auditor',
+       tests=["pm.test('Three history entries', () => pm.expect(pm.response.json().data.map(h => h.to_status)).to.eql(['Pending', 'In Progress', 'Completed']));"]),
+    s9('23 Delete playbook', 'DELETE', '/playbooks/{{s9_playbook_2}}', 'Administrator removes a playbook; its actions are removed too.',
+       200, 'admin'),
+    s9('24 Deleted playbook is gone', 'GET', '/playbooks/{{s9_playbook_2}}', 'Confirms deletion.', 404, 'admin'),
+]
+
+s9_errors = [
+    s9('30 No token', 'GET', '/playbooks', 'Authentication error: missing Authorization header.', 401),
+    s9('31 Employee lists playbooks', 'GET', '/playbooks', 'Permission error: employees have no playbook access.', 403, 'employee'),
+    s9('32 Analyst creates playbook', 'POST', '/playbooks', 'Permission error: only administrators create playbooks.', 403, 'analyst',
+       {'name': 'Analyst playbook', 'description': 'x', 'incident_category': 'Other', 'severity': 'Low'}),
+    s9('33 Analyst deletes playbook', 'DELETE', '/playbooks/{{s9_playbook_id}}', 'Permission error: only administrators delete.',
+       403, 'analyst'),
+    s9('34 Missing required fields', 'POST', '/playbooks', 'Validation error: only name supplied.', 400, 'admin', {'name': 'Only a name'}),
+    s9('35 Invalid severity', 'POST', '/playbooks', 'Validation error: severity must be Low/Medium/High/Critical.', 400, 'admin',
+       {'name': 'Bad severity', 'description': 'x', 'incident_category': 'Phishing', 'severity': 'Extreme'}),
+    s9('36 Duplicate playbook name', 'POST', '/playbooks', 'Conflict: names are unique (case-insensitive).', 409, 'admin',
+       {'name': '{{s9_playbook_name}}', 'description': 'Copy', 'incident_category': 'Phishing', 'severity': 'High'}),
+    s9('37 Duplicate step number', 'POST', '/playbooks/{{s9_playbook_id}}/actions', 'Conflict: step 1 already exists.', 409, 'admin',
+       step_body(1, 'Another first step')),
+    s9('38 Setup: add step 4', 'POST', '/playbooks/{{s9_playbook_id}}/actions', 'Setup for the ordering error below.', 201, 'admin',
+       step_body(4, 'Run awareness training'), tests=[keep('s9_action_4')]),
+    s9('39 Start step 4 before step 3', 'PUT', '/actions/{{s9_action_4}}/status',
+       'Ordering error: step 3 must be completed before step 4 can progress.', 409, 'analyst', {'status': 'In Progress'}),
+    s9('40 Skip In Progress', 'PUT', '/actions/{{s9_action_3}}/status', 'Workflow error: Pending cannot jump to Completed.', 409,
+       'analyst', {'status': 'Completed'}),
+    s9('41 completed_at without Completed status', 'PUT', '/actions/{{s9_action_3}}/status',
+       'Validation error: a completion date only makes sense when completing.', 400, 'analyst', {'completed_at': '2026-01-01T00:00:00Z'}),
+    s9('42 Assign action to employee', 'PUT', '/actions/{{s9_action_3}}/status',
+       'Validation error: only administrators and analysts can carry out actions.', 400, 'admin', {'assigned_user_id': 3}),
+    s9('43 Setup: assign step 3 to demo_analyst', 'PUT', '/actions/{{s9_action_3}}/status', 'Setup for the next request.', 200,
+       'admin', {'assigned_user_id': 2}),
+    s9('44 Other analyst updates assigned action', 'PUT', '/actions/{{s9_action_3}}/status',
+       'Permission error: demo_analyst2 cannot change an action assigned to demo_analyst.', 403, 'analyst2', {'status': 'In Progress'}),
+    s9('45 Completed action is final', 'PUT', '/actions/{{s9_action_1}}/status', 'Conflict: completed actions cannot be reopened.',
+       409, 'admin', {'status': 'In Progress'}),
+    s9('46 Playbook not found', 'GET', '/playbooks/999999', 'Resource error: playbook ID does not exist.', 404, 'admin'),
+]
+
 collection = {
     'info': {'name': f'{AUTHOR} - Services 3, 4, 9',
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
@@ -197,7 +300,8 @@ collection = {
                             'database and tokens. Run each service folder top to bottom against your local servers. '
                             'Local auth adapter only; integrate with team identity/audit services later.'},
     'variable': [{'key': 's3_url', 'value': 'http://127.0.0.1:5003', 'type': 'string'},
-                 {'key': 's4_url', 'value': 'http://127.0.0.1:5004', 'type': 'string'}],
+                 {'key': 's4_url', 'value': 'http://127.0.0.1:5004', 'type': 'string'},
+                 {'key': 's9_url', 'value': 'http://127.0.0.1:5009', 'type': 'string'}],
     'item': [{'name': 'Service 3 - Incident Management (port 5003)',
               'item': [{'name': '1 Authentication', 'item': auth},
                        {'name': '2 Incident lifecycle', 'item': lifecycle},
@@ -205,7 +309,11 @@ collection = {
              {'name': 'Service 4 - Threat Intelligence (port 5004)',
               'item': [{'name': '1 Authentication', 'item': s4_auth},
                        {'name': '2 Threat indicators', 'item': s4_main},
-                       {'name': '3 Error handling', 'item': s4_errors}]}],
+                       {'name': '3 Error handling', 'item': s4_errors}]},
+             {'name': 'Service 9 - Security Playbooks (port 5009)',
+              'item': [{'name': '1 Authentication', 'item': s9_auth},
+                       {'name': '2 Playbooks and response actions', 'item': s9_main},
+                       {'name': '3 Error handling', 'item': s9_errors}]}],
 }
 with open(sys.argv[1], 'w', encoding='utf-8', newline='\n') as handle:
     json.dump(collection, handle, indent=2)

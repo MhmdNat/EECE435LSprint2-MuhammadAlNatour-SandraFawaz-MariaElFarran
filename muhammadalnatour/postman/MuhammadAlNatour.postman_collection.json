@@ -14,6 +14,11 @@
       "key": "s4_url",
       "value": "http://127.0.0.1:5004",
       "type": "string"
+    },
+    {
+      "key": "s9_url",
+      "value": "http://127.0.0.1:5009",
+      "type": "string"
     }
   ],
   "item": [
@@ -2358,6 +2363,1556 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service 9 - Security Playbooks (port 5009)",
+      "item": [
+        {
+          "name": "1 Authentication",
+          "item": [
+            {
+              "name": "01 Login admin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s9_token_admin', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "02 Login analyst",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s9_token_analyst', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "03 Login employee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s9_token_employee', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "04 Login auditor",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s9_token_auditor', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "05 Login analyst2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_analyst2\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s9_token_analyst2', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2 Playbooks and response actions",
+          "item": [
+            {
+              "name": "10 Create playbook (Phishing, High)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Administrator creates a response playbook for a category and severity. Name gets a timestamp so reruns stay unique. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Phishing Response {{$timestamp}}\",\n  \"description\": \"Contain, eradicate and recover from a phishing campaign\",\n  \"incident_category\": \"Phishing\",\n  \"severity\": \"High\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s9_playbook_id', pm.response.json().data.id);",
+                      "if (pm.response.code === 201) pm.environment.set('s9_playbook_name', pm.response.json().data.name);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "11 Create playbook (Malware, Critical)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Second playbook, deleted later in this folder. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ransomware Response {{$timestamp}}\",\n  \"description\": \"Isolate hosts and restore from backups\",\n  \"incident_category\": \"Malware\",\n  \"severity\": \"Critical\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s9_playbook_2', pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12 Analyst adds step 2 (out of order)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}/actions",
+                "description": "Steps can be added in any order; they are always returned sorted by step_number. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action_description\": \"Block the sender domain at the mail gateway\",\n  \"step_number\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s9_action_2', pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "13 Admin adds step 1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}/actions",
+                "description": "Adds the first response step. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action_description\": \"Identify and quarantine the phishing emails\",\n  \"step_number\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s9_action_1', pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14 Analyst adds step 3",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}/actions",
+                "description": "Adds the final step. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action_description\": \"Reset credentials of affected users\",\n  \"step_number\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s9_action_3', pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "15 Analyst retrieves all playbooks",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Lists playbooks with their action_count. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "16 Filter playbooks by category and severity",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks?incident_category=Phishing&severity=High",
+                "description": "Finds playbooks matching an incident (used for Service 3 integration). Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_auditor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Only Phishing/High', () => pm.response.json().data.forEach(p => { pm.expect(p.incident_category).to.eql('Phishing'); pm.expect(p.severity).to.eql('High'); }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "17 Auditor retrieves specific playbook",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}",
+                "description": "Returns the playbook with ordered response actions and progress. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_auditor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Actions ordered 1,2,3', () => pm.expect(pm.response.json().data.response_actions.map(a => a.step_number)).to.eql([1, 2, 3]));",
+                      "pm.test('Next step is 1', () => pm.expect(pm.response.json().data.progress.next_step).to.eql(1));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "18 Start step 1",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_1}}/status",
+                "description": "Pending -> In Progress; unassigned action is assigned to the caller. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Status is In Progress', () => pm.expect(pm.response.json().data.status).to.eql('In Progress'));",
+                      "pm.test('Assigned to analyst 2', () => pm.expect(pm.response.json().data.assigned_user_id).to.eql(2));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "19 Complete step 1",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_1}}/status",
+                "description": "In Progress -> Completed; completion date set automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Completed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Status is Completed', () => pm.expect(pm.response.json().data.status).to.eql('Completed'));",
+                      "pm.test('completed_at set', () => pm.expect(pm.response.json().data.completed_at).to.be.a('string'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "20 Start step 2",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_2}}/status",
+                "description": "Allowed now that step 1 is completed. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Status is In Progress', () => pm.expect(pm.response.json().data.status).to.eql('In Progress'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "21 Complete step 2 with completion date",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_2}}/status",
+                "description": "Explicit ISO 8601 completed_at (must not be in the future or before the action was created). Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Completed\",\n  \"completed_at\": \"{{s9_now}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set('s9_now', new Date().toISOString());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Status is Completed', () => pm.expect(pm.response.json().data.status).to.eql('Completed'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "22 Action execution history",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_1}}/history",
+                "description": "Every change to the action is preserved: created, started, completed. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_auditor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Three history entries', () => pm.expect(pm.response.json().data.map(h => h.to_status)).to.eql(['Pending', 'In Progress', 'Completed']));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "23 Delete playbook",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_2}}",
+                "description": "Administrator removes a playbook; its actions are removed too. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "24 Deleted playbook is gone",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_2}}",
+                "description": "Confirms deletion. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3 Error handling",
+          "item": [
+            {
+              "name": "30 No token",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Authentication error: missing Authorization header. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "31 Employee lists playbooks",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Permission error: employees have no playbook access. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_employee}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "32 Analyst creates playbook",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Permission error: only administrators create playbooks. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Analyst playbook\",\n  \"description\": \"x\",\n  \"incident_category\": \"Other\",\n  \"severity\": \"Low\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "33 Analyst deletes playbook",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}",
+                "description": "Permission error: only administrators delete. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "34 Missing required fields",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Validation error: only name supplied. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Only a name\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "35 Invalid severity",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Validation error: severity must be Low/Medium/High/Critical. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Bad severity\",\n  \"description\": \"x\",\n  \"incident_category\": \"Phishing\",\n  \"severity\": \"Extreme\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "36 Duplicate playbook name",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Conflict: names are unique (case-insensitive). Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"{{s9_playbook_name}}\",\n  \"description\": \"Copy\",\n  \"incident_category\": \"Phishing\",\n  \"severity\": \"High\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "37 Duplicate step number",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}/actions",
+                "description": "Conflict: step 1 already exists. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action_description\": \"Another first step\",\n  \"step_number\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "38 Setup: add step 4",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/{{s9_playbook_id}}/actions",
+                "description": "Setup for the ordering error below. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action_description\": \"Run awareness training\",\n  \"step_number\": 4\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s9_action_4', pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "39 Start step 4 before step 3",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_4}}/status",
+                "description": "Ordering error: step 3 must be completed before step 4 can progress. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "40 Skip In Progress",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_3}}/status",
+                "description": "Workflow error: Pending cannot jump to Completed. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Completed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "41 completed_at without Completed status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_3}}/status",
+                "description": "Validation error: a completion date only makes sense when completing. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"completed_at\": \"2026-01-01T00:00:00Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "42 Assign action to employee",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_3}}/status",
+                "description": "Validation error: only administrators and analysts can carry out actions. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assigned_user_id\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "43 Setup: assign step 3 to demo_analyst",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_3}}/status",
+                "description": "Setup for the next request. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assigned_user_id\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "44 Other analyst updates assigned action",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_3}}/status",
+                "description": "Permission error: demo_analyst2 cannot change an action assigned to demo_analyst. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_analyst2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "45 Completed action is final",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_1}}/status",
+                "description": "Conflict: completed actions cannot be reopened. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "46 Playbook not found",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/999999",
+                "description": "Resource error: playbook ID does not exist. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s9_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
                       "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
                       "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
                     ]
