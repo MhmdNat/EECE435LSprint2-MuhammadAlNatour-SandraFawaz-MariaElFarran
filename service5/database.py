@@ -17,7 +17,7 @@ def create_db_table():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS logs (
                 log_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER REFERENCES users(user_id) ON DELETE RESTRICT,
+                user_id INTEGER REFERENCES users(user_id) ON DELETE NO ACTION,
                 action TEXT NOT NULL,
                 description TEXT NOT NULL,
                 timestamp TEXT NOT NULL,
