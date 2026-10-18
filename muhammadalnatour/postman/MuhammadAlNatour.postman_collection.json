@@ -2,9 +2,19 @@
   "info": {
     "name": "Muhammad Al Natour - Services 3, 4, 9",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "One folder per independent service; each service runs on its own port with its own database and tokens. Run each service folder top to bottom against your local servers. Local auth adapter only; integrate with team identity/audit services later."
+    "description": "Run folder 0 first: it logs in through Service 1 (Sandra Fawaz) and saves one token per role, used by every service. Then run each service folder top to bottom. Each service ends by checking that its audit events reached Service 5."
   },
   "variable": [
+    {
+      "key": "s1_url",
+      "value": "http://127.0.0.1:5001",
+      "type": "string"
+    },
+    {
+      "key": "s5_url",
+      "value": "http://127.0.0.1:5005",
+      "type": "string"
+    },
     {
       "key": "s3_url",
       "value": "http://127.0.0.1:5003",
@@ -23,249 +33,331 @@
   ],
   "item": [
     {
-      "name": "Service 3 - Incident Management (port 5003)",
+      "name": "0 Setup - Service 1 login (run first)",
       "item": [
         {
-          "name": "1 Authentication",
-          "item": [
-            {
-              "name": "01 Login admin",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s3_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s3_token_admin', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
+          "name": "01 Login admin (seed_admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/login",
+            "description": "Service 1 (Sandra Fawaz) issues the JWT used by all of my services; token and user ID are saved. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
             {
-              "name": "02 Login analyst",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s3_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s3_token_analyst', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "03 Login employee",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s3_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s3_token_employee', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "04 Login auditor",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s3_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s3_token_auditor', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "05 Login analyst2",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s3_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_analyst2\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s3_token_analyst2', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "06 Login with wrong password",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s3_url}}/muhammadalnatour/dev/login",
-                "description": "Failed authentication: wrong password. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"wrong-password\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
-                    ]
-                  }
-                }
-              ]
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.environment.set('token_admin', pm.response.json().data.token); pm.environment.set('user_id_admin', pm.response.json().data.user.user_id); }"
+                ]
+              }
             }
           ]
         },
         {
-          "name": "2 Incident lifecycle",
+          "name": "02 Register seed_analyst2 (setup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/register",
+            "description": "Second analyst, used to show \"not assigned to you\" errors. 201 on first run, 409 if it already exists. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Seed Analyst2\",\n  \"username\": \"seed_analyst2\",\n  \"email\": \"seed_analyst2@example.com\",\n  \"password\": \"{{demo_password}}\",\n  \"department\": \"Security\",\n  \"role\": \"Security Analyst\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created or already present', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Register svc_muhammadalnatour (setup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/register",
+            "description": "Service account my services use to call Services 1 and 5 (set as SERVICE_USERNAME). 201 on first run, 409 if it already exists. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Svc Muhammadalnatour\",\n  \"username\": \"svc_muhammadalnatour\",\n  \"email\": \"svc_muhammadalnatour@example.com\",\n  \"password\": \"{{demo_password}}\",\n  \"department\": \"Security\",\n  \"role\": \"Security Administrator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created or already present', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Login analyst (seed_analyst)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/login",
+            "description": "Service 1 (Sandra Fawaz) issues the JWT used by all of my services; token and user ID are saved. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"seed_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.environment.set('token_analyst', pm.response.json().data.token); pm.environment.set('user_id_analyst', pm.response.json().data.user.user_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Login employee (seed_employee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/login",
+            "description": "Service 1 (Sandra Fawaz) issues the JWT used by all of my services; token and user ID are saved. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"seed_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.environment.set('token_employee', pm.response.json().data.token); pm.environment.set('user_id_employee', pm.response.json().data.user.user_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Login auditor (seed_auditor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/login",
+            "description": "Service 1 (Sandra Fawaz) issues the JWT used by all of my services; token and user ID are saved. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"seed_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.environment.set('token_auditor', pm.response.json().data.token); pm.environment.set('user_id_auditor', pm.response.json().data.user.user_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Login analyst2 (seed_analyst2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/login",
+            "description": "Service 1 (Sandra Fawaz) issues the JWT used by all of my services; token and user ID are saved. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"seed_analyst2\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.environment.set('token_analyst2', pm.response.json().data.token); pm.environment.set('user_id_analyst2', pm.response.json().data.user.user_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Login with wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s1_url}}/users/login",
+            "description": "Failed authentication in Service 1. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service 3 - Incident Management (port 5003)",
+      "item": [
+        {
+          "name": "1 Incident lifecycle",
           "item": [
             {
               "name": "10 Employee reports incident (High)",
@@ -284,7 +376,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -331,7 +423,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -372,7 +464,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -404,7 +496,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_auditor}}",
+                      "value": "{{token_auditor}}",
                       "type": "string"
                     }
                   ]
@@ -434,20 +526,20 @@
                   }
                 ],
                 "url": "{{s3_url}}/muhammadalnatour/incidents/{{s3_incident_id}}/assign",
-                "description": "Assigns the incident to demo_analyst (user 2). The assignee must hold the Security Analyst role. Recorded in audit logs. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "description": "Assigns the incident to seed_analyst. The assignee must hold the Security Analyst role. Recorded in audit logs. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"analyst_id\": 2\n}",
+                  "raw": "{\n  \"analyst_id\": {{user_id_analyst}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -463,7 +555,7 @@
                     "exec": [
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "pm.test('Assigned to analyst 2', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(2));"
+                      "pm.test('Assigned to seed_analyst', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(Number(pm.environment.get('user_id_analyst'))));"
                     ]
                   }
                 }
@@ -486,7 +578,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -532,7 +624,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -577,7 +669,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -623,7 +715,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -669,7 +761,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -710,7 +802,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -733,7 +825,7 @@
           ]
         },
         {
-          "name": "3 Error handling",
+          "name": "2 Error handling",
           "item": [
             {
               "name": "30 No token",
@@ -809,7 +901,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -855,7 +947,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -901,7 +993,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -942,7 +1034,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -979,7 +1071,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_auditor}}",
+                      "value": "{{token_auditor}}",
                       "type": "string"
                     }
                   ]
@@ -1020,7 +1112,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -1052,7 +1144,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -1089,14 +1181,14 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"analyst_id\": 2\n}",
+                  "raw": "{\n  \"analyst_id\": {{user_id_analyst}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1129,20 +1221,20 @@
                   }
                 ],
                 "url": "{{s3_url}}/muhammadalnatour/incidents/{{s3_incident_id_2}}/assign",
-                "description": "Validation error: user 3 is a Regular Employee, not a Security Analyst. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "description": "Validation error: seed_employee is a Regular Employee, not a Security Analyst. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"analyst_id\": 3\n}",
+                  "raw": "{\n  \"analyst_id\": {{user_id_employee}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1181,7 +1273,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1221,13 +1313,13 @@
                   }
                 ],
                 "url": "{{s3_url}}/muhammadalnatour/incidents/{{s3_incident_id}}/status",
-                "description": "Permission error: demo_analyst2 is not assigned to this incident. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "description": "Permission error: seed_analyst2 is not assigned to this incident. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst2}}",
+                      "value": "{{token_analyst2}}",
                       "type": "string"
                     }
                   ]
@@ -1273,7 +1365,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s3_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -1301,6 +1393,37 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "44 Audit trail delivered to Service 5",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s5_url}}/logs/search?related_service=Incident%20Management",
+                "description": "Service 5 (Sandra Fawaz) holds the audit events my service sent through its service account. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['INCIDENT_CREATED', 'INCIDENT_ASSIGNED', 'INCIDENT_STATUS_CHANGED', 'PERMISSION_DENIED'].forEach(a => pm.expect(seen).to.include(a)); });"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
@@ -1310,168 +1433,7 @@
       "name": "Service 4 - Threat Intelligence (port 5004)",
       "item": [
         {
-          "name": "1 Authentication",
-          "item": [
-            {
-              "name": "01 Login admin",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s4_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s4_token_admin', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "02 Login analyst",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s4_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s4_token_analyst', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "03 Login employee",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s4_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s4_token_employee', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "04 Login auditor",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s4_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s4_token_auditor', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "2 Threat indicators",
+          "name": "1 Threat indicators",
           "item": [
             {
               "name": "10 Add IP Address threat (High)",
@@ -1490,7 +1452,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1537,7 +1499,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1584,7 +1546,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1635,7 +1597,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -1667,7 +1629,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_auditor}}",
+                      "value": "{{token_auditor}}",
                       "type": "string"
                     }
                   ]
@@ -1698,7 +1660,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -1730,7 +1692,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -1762,7 +1724,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1798,7 +1760,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1839,7 +1801,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1870,7 +1832,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -1893,7 +1855,7 @@
           ]
         },
         {
-          "name": "3 Error handling",
+          "name": "2 Error handling",
           "item": [
             {
               "name": "30 No token",
@@ -1932,7 +1894,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -1964,7 +1926,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -2001,7 +1963,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2047,7 +2009,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2093,7 +2055,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2139,7 +2101,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2185,7 +2147,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2231,7 +2193,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2277,7 +2239,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2318,7 +2280,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2350,7 +2312,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s4_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -2369,6 +2331,37 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "42 Audit trail delivered to Service 5",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s5_url}}/logs/search?related_service=Threat%20Intelligence",
+                "description": "Service 5 (Sandra Fawaz) holds the audit events my service sent through its service account. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['THREAT_CREATED', 'THREAT_UPDATED', 'THREAT_DELETED', 'PERMISSION_DENIED'].forEach(a => pm.expect(seen).to.include(a)); });"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
@@ -2378,207 +2371,7 @@
       "name": "Service 9 - Security Playbooks (port 5009)",
       "item": [
         {
-          "name": "1 Authentication",
-          "item": [
-            {
-              "name": "01 Login admin",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s9_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s9_token_admin', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "02 Login analyst",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s9_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s9_token_analyst', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "03 Login employee",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s9_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s9_token_employee', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "04 Login auditor",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s9_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s9_token_auditor', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "05 Login analyst2",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{s9_url}}/muhammadalnatour/dev/login",
-                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"demo_analyst2\",\n  \"password\": \"{{demo_password}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "if (pm.response.code === 200) pm.environment.set('s9_token_analyst2', pm.response.json().data.access_token);"
-                    ]
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "2 Playbooks and response actions",
+          "name": "1 Playbooks and response actions",
           "item": [
             {
               "name": "10 Create playbook (Phishing, High)",
@@ -2597,7 +2390,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2644,7 +2437,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2690,7 +2483,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -2736,7 +2529,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -2782,7 +2575,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -2823,7 +2616,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -2854,7 +2647,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_auditor}}",
+                      "value": "{{token_auditor}}",
                       "type": "string"
                     }
                   ]
@@ -2886,7 +2679,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_auditor}}",
+                      "value": "{{token_auditor}}",
                       "type": "string"
                     }
                   ]
@@ -2924,7 +2717,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -2948,7 +2741,7 @@
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
                       "pm.test('Status is In Progress', () => pm.expect(pm.response.json().data.status).to.eql('In Progress'));",
-                      "pm.test('Assigned to analyst 2', () => pm.expect(pm.response.json().data.assigned_user_id).to.eql(2));"
+                      "pm.test('Assigned to the caller', () => pm.expect(pm.response.json().data.assigned_user_id).to.eql(Number(pm.environment.get('user_id_analyst'))));"
                     ]
                   }
                 }
@@ -2971,7 +2764,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3018,7 +2811,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3064,7 +2857,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3114,7 +2907,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_auditor}}",
+                      "value": "{{token_auditor}}",
                       "type": "string"
                     }
                   ]
@@ -3146,7 +2939,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3177,7 +2970,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3200,7 +2993,7 @@
           ]
         },
         {
-          "name": "3 Error handling",
+          "name": "2 Error handling",
           "item": [
             {
               "name": "30 No token",
@@ -3239,7 +3032,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_employee}}",
+                      "value": "{{token_employee}}",
                       "type": "string"
                     }
                   ]
@@ -3276,7 +3069,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3317,7 +3110,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3354,7 +3147,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3400,7 +3193,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3446,7 +3239,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3492,7 +3285,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3538,7 +3331,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3584,7 +3377,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3630,7 +3423,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3676,7 +3469,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst}}",
+                      "value": "{{token_analyst}}",
                       "type": "string"
                     }
                   ]
@@ -3722,14 +3515,14 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"assigned_user_id\": 3\n}",
+                  "raw": "{\n  \"assigned_user_id\": {{user_id_employee}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3752,7 +3545,7 @@
               ]
             },
             {
-              "name": "43 Setup: assign step 3 to demo_analyst",
+              "name": "43 Setup: assign step 3 to seed_analyst",
               "request": {
                 "method": "PUT",
                 "header": [
@@ -3768,14 +3561,14 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"assigned_user_id\": 2\n}",
+                  "raw": "{\n  \"assigned_user_id\": {{user_id_analyst}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3807,13 +3600,13 @@
                   }
                 ],
                 "url": "{{s9_url}}/muhammadalnatour/actions/{{s9_action_3}}/status",
-                "description": "Permission error: demo_analyst2 cannot change an action assigned to demo_analyst. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "description": "Permission error: seed_analyst2 cannot change an action assigned to seed_analyst. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_analyst2}}",
+                      "value": "{{token_analyst2}}",
                       "type": "string"
                     }
                   ]
@@ -3859,7 +3652,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3900,7 +3693,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{s9_token_admin}}",
+                      "value": "{{token_admin}}",
                       "type": "string"
                     }
                   ]
@@ -3915,6 +3708,37 @@
                       "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
                       "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
                       "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "47 Audit trail delivered to Service 5",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s5_url}}/logs/search?related_service=Security%20Playbooks",
+                "description": "Service 5 (Sandra Fawaz) holds the audit events my service sent through its service account. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['PLAYBOOK_CREATED', 'ACTION_ADDED', 'ACTION_UPDATED', 'PLAYBOOK_DELETED', 'PERMISSION_DENIED'].forEach(a => pm.expect(seen).to.include(a)); });"
                     ]
                   }
                 }
