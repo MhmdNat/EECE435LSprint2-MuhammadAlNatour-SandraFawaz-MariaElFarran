@@ -1,0 +1,80 @@
+"""Checks for the Service 1/5 clients (Muhammad Al Natour). Run from muhammadalnatour/:
+python -m unittest discover -s shared/tests -t ."""
+import sqlite3
+import unittest
+from unittest import mock
+
+from flask import Flask
+
+from shared import audit
+from shared.errors import APIError
+from shared.testing import FakeIdentity, issue
+
+
+class AuditOutboxTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.db = sqlite3.connect(':memory:')
+        self.db.row_factory = sqlite3.Row
+        self.db.execute('CREATE TABLE audit_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, '
+                        "created_at TEXT NOT NULL DEFAULT 'now')")
+        self.client = audit.AuditClient('http://audit.invalid', FakeIdentity(), 'Incident Management', lambda: self.db)
+        self.context = self.app.app_context()
+        self.context.push()
+
+    def tearDown(self):
+        self.context.pop()
+
+    def test_delivered_events_leave_the_outbox(self):
+        with mock.patch.object(audit, 'call', return_value=(201, {})) as call:
+            self.client.record('INCIDENT_CREATED', 'Incident 1 reported', 'Information', 3)
+        body = call.call_args.kwargs['body']
+        self.assertEqual(body, {'user_id': 3, 'action': 'INCIDENT_CREATED', 'description': 'Incident 1 reported',
+                                'severity': 'Information', 'related_service': 'Incident Management'})
+        self.assertEqual(call.call_args.kwargs['token'], 'service-token')
+        self.assertEqual(self.client.pending(), 0)
+
+    def test_events_are_queued_while_service5_is_down_then_flushed_in_order(self):
+        with mock.patch.object(audit, 'call', side_effect=APIError('down', 503)):
+            self.client.record('A', 'first')
+            self.client.record('B', 'second')
+        self.assertEqual(self.client.pending(), 2)
+        with mock.patch.object(audit, 'call', return_value=(201, {})) as call:
+            self.client.record('C', 'third')
+        self.assertEqual([c.kwargs['body']['action'] for c in call.call_args_list], ['A', 'B', 'C'])
+        self.assertEqual(self.client.pending(), 0)
+
+    def test_server_errors_are_retried_but_bad_payloads_are_dropped(self):
+        with mock.patch.object(audit, 'call', return_value=(500, {})):
+            self.client.record('A', 'kept for retry')
+        self.assertEqual(self.client.pending(), 1)
+        with mock.patch.object(audit, 'call', return_value=(400, {})):
+            self.client.record('B', 'rejected')
+        self.assertEqual(self.client.pending(), 0)
+
+
+class IdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.identity = FakeIdentity()
+
+    def test_valid_token_maps_service1_role(self):
+        user = self.identity.verify(self.identity.token('seed_analyst'))
+        self.assertEqual((user['id'], user['role']), (2, 'analyst'))
+
+    def test_rejections(self):
+        cases = [('garbage', 401), (issue(1, 'seed_admin', 'Security Administrator', minutes=-1), 401),
+                 (issue(2, 'seed_admin', 'Security Administrator'), 401),  # sub does not match username
+                 (issue(99, 'ghost', 'Auditor'), 401),  # user no longer exists in Service 1
+                 (self.identity.token('seed_suspended'), 403)]
+        for token, code in cases:
+            with self.subTest(code=code), self.assertRaises(APIError) as caught:
+                self.identity.verify(token)
+            self.assertEqual(caught.exception.code, code)
+
+    def test_get_user(self):
+        self.assertEqual(self.identity.get_user(4)['role'], 'auditor')
+        self.assertIsNone(self.identity.get_user(999))
+
+
+if __name__ == '__main__':
+    unittest.main()
