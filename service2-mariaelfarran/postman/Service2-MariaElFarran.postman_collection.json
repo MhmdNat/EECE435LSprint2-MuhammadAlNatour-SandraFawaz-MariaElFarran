@@ -1,0 +1,1352 @@
+{
+  "info": {
+    "name": "Service 2 - Asset Management - Maria El Farran",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order against your own local Flask server. Local auth adapter only; integrate team identity/audit services before final team submission. No screenshots or saved example responses are included."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5002",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/dev/login",
+        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 200) pm.environment.set('token_admin', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login analyst",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/dev/login",
+        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 200) pm.environment.set('token_analyst', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login employee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/dev/login",
+        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 200) pm.environment.set('token_employee', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login auditor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/dev/login",
+        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 200) pm.environment.set('token_auditor', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Login wrong password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/dev/login",
+        "description": "Demonstrates rejected authentication. Expected HTTP status: 401. Developed by Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"deliberately-incorrect-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Create Finance Server",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Creates an asset; response ID is saved for subsequent requests. Capture the inserted database rows before deletion. Expected HTTP status: 201. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.168.1.10\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 1,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 201) pm.environment.set('asset_id', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Create HR Laptop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Creates an asset; response ID is saved for subsequent requests. Capture the inserted database rows before deletion. Expected HTTP status: 201. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"HR Laptop\",\n  \"asset_type\": \"Workstation\",\n  \"ip_address\": \"192.168.1.20\",\n  \"operating_system\": \"macOS\",\n  \"department\": \"HR\",\n  \"owner_id\": 3,\n  \"location\": \"Beirut / Office\",\n  \"criticality_level\": \"Medium\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 201) pm.environment.set('second_asset_id', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Create Lab Switch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Creates an asset; response ID is saved for subsequent requests. Capture the inserted database rows before deletion. Expected HTTP status: 201. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Lab Switch\",\n  \"asset_type\": \"Network Device\",\n  \"ip_address\": \"192.168.1.30\",\n  \"department\": \"IT\",\n  \"owner_id\": 1,\n  \"location\": \"Lab\",\n  \"criticality_level\": \"Low\",\n  \"status\": \"Inactive\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+              "if (pm.response.code === 201) pm.environment.set('delete_asset_id', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Retrieve all assets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Returns data array, count, criticality, and status. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Specific asset BEFORE update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{asset_id}}",
+        "description": "Capture BEFORE screenshot for comparison. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Update asset",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets/{{asset_id}}",
+        "description": "Updates all five required mutable fields; omitted fields remain unchanged. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Main Server\",\n  \"owner_id\": 2,\n  \"department\": \"IT\",\n  \"criticality_level\": \"High\",\n  \"status\": \"Under Maintenance\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Specific asset AFTER update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{asset_id}}",
+        "description": "Capture AFTER screenshot and query the database. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Search name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?asset_name=Finance",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Search type",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?asset_type=Server",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Search IP",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?ip_address=192.168.1.10",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Search department",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?department=HR",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Search criticality",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?criticality_level=Medium",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Search combined filters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?department=IT&criticality_level=High",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Search no match",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?asset_name=NonexistentAsset",
+        "description": "Search filters are combined with AND; no match returns an empty array. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Missing asset ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/999999999",
+        "description": "A positive ID that does not exist returns Asset not found. Expected HTTP status: 404. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Malformed asset ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/not-an-id",
+        "description": "Noninteger ID does not match the route and returns a JSON 404. Expected HTTP status: 404. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Reject missing name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Validation error; no database row should be created. Expected HTTP status: 400. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.168.1.10\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 1,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Reject invalid type",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Validation error; no database row should be created. Expected HTTP status: 400. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Server\",\n  \"asset_type\": \"Printer\",\n  \"ip_address\": \"192.168.1.10\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 1,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Reject invalid IP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Validation error; no database row should be created. Expected HTTP status: 400. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"999.1.1.1\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 1,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Reject invalid criticality",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Validation error; no database row should be created. Expected HTTP status: 400. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.168.1.10\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 1,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Extreme\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Reject invalid status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Validation error; no database row should be created. Expected HTTP status: 400. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.168.1.10\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 1,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Broken\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Reject unknown owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Validation error; no database row should be created. Expected HTTP status: 400. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_name\": \"Finance Server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.168.1.10\",\n  \"operating_system\": \"Ubuntu 24.04\",\n  \"department\": \"Finance\",\n  \"owner_id\": 999999,\n  \"location\": \"Beirut / Server Room\",\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Missing authentication",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "No token is sent; access is denied. Expected HTTP status: 401. Developed by Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Employee denied assets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{asset_id}}",
+        "description": "Authenticated employee has no asset access. Expected HTTP status: 403. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_employee}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Analyst allowed search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/search?department=IT",
+        "description": "Analyst can search asset information. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_analyst}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Auditor allowed list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets",
+        "description": "Auditor has read access. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_auditor}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Auditor cannot update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/mariaelfarran/assets/{{asset_id}}",
+        "description": "Read-only auditor cannot modify assets. Expected HTTP status: 403. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_auditor}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Inactive\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Analyst cannot delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{delete_asset_id}}",
+        "description": "Capture denial and query logs. This request must leave the asset intact. Expected HTTP status: 403. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_analyst}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Asset still exists after denied delete",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{delete_asset_id}}",
+        "description": "Confirms unauthorized deletion did not change stored records. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Admin deletes asset",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{delete_asset_id}}",
+        "description": "Administrator performs the same delete successfully. Capture database state afterwards. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Deleted asset is absent",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{delete_asset_id}}",
+        "description": "Confirms physical deletion. Expected HTTP status: 404. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Retrieve asset change history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/mariaelfarran/assets/{{asset_id}}/history",
+        "description": "Additional overview requirement: administrator/auditor sees create and update history. Deleted assets retain history too. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
