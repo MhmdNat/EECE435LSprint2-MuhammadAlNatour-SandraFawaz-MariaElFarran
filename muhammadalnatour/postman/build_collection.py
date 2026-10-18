@@ -3,17 +3,17 @@ import json
 import sys
 
 AUTHOR = 'Muhammad Al Natour'
-P = '{{s3_url}}/muhammadalnatour'
+PREFIX = '/muhammadalnatour'
 
 
-def req(name, method, path, desc, status, token=None, body=None, raw=None, tests=()):
+def req(name, method, path, desc, status, token=None, body=None, raw=None, tests=(), base='{{s3_url}}', pre=()):
     exec_lines = [f"pm.test('HTTP {status}', () => pm.response.to.have.status({status}));",
                   "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"]
     if status >= 400:
         exec_lines.append("pm.test('Error format', () => { const j = pm.response.json(); "
                           "pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });")
     exec_lines += list(tests)
-    request = {'method': method, 'header': [], 'url': P + path,
+    request = {'method': method, 'header': [], 'url': base + PREFIX + path,
                'description': f'{desc} Expected HTTP status: {status}. Developed by {AUTHOR}.',
                'auth': {'type': 'bearer', 'bearer': [{'key': 'token', 'value': token, 'type': 'string'}]}
                if token else {'type': 'noauth'}}
@@ -21,16 +21,19 @@ def req(name, method, path, desc, status, token=None, body=None, raw=None, tests
         request['header'].append({'key': 'Content-Type', 'value': 'application/json'})
         request['body'] = {'mode': 'raw', 'raw': raw if raw is not None else json.dumps(body, indent=2),
                            'options': {'raw': {'language': 'json'}}}
-    return {'name': name, 'request': request,
-            'event': [{'listen': 'test', 'script': {'type': 'text/javascript', 'exec': exec_lines}}]}
+    events = [{'listen': 'test', 'script': {'type': 'text/javascript', 'exec': exec_lines}}]
+    if pre:
+        events.insert(0, {'listen': 'prerequest', 'script': {'type': 'text/javascript', 'exec': list(pre)}})
+    return {'name': name, 'request': request, 'event': events}
 
 
-def login(n, role, username):
+def login(n, role, username, service='s3'):
     return req(f'{n} Login {role}', 'POST', '/dev/login',
                'Local development identity adapter. Set demo_password in a local Postman environment; '
                'the token is saved automatically.', 200,
                raw='{\n  "username": "' + username + '",\n  "password": "{{demo_password}}"\n}',
-               tests=[f"if (pm.response.code === 200) pm.environment.set('s3_token_{role}', pm.response.json().data.access_token);"])
+               base='{{' + service + '_url}}',
+               tests=[f"if (pm.response.code === 200) pm.environment.set('{service}_token_{role}', pm.response.json().data.access_token);"])
 
 
 INCIDENT = {'title': 'Phishing email targeting finance', 'description': 'Employee received a credential-harvesting link',
@@ -111,17 +114,98 @@ errors = [
         'Conflict: closed incidents no longer accept investigation notes.', 409, '{{s3_token_analyst}}', {'content': 'Late note'}),
 ]
 
+# ---------------- Service 4: Threat Intelligence ----------------
+S4 = '{{s4_url}}'
+
+
+def s4(name, method, path, desc, status, role=None, body=None, **kwargs):
+    token = '{{s4_token_' + role + '}}' if role else kwargs.pop('token', None)
+    return req(name, method, path, desc, status, token, body, base=S4, **kwargs)
+
+
+def save(var):
+    return f"if (pm.response.code === 201) pm.environment.set('{var}', pm.response.json().data.id);"
+
+
+IP_THREAT = {'threat_type': 'IP Address', 'threat_value': '{{$randomIP}}',
+             'description': 'Tor exit node seen brute-forcing VPN logins', 'severity': 'High', 'source': 'AbuseIPDB'}
+NEW_HASH = ["let h = ''; for (let i = 0; i < 64; i++) h += '0123456789abcdef'[Math.floor(Math.random() * 16)];",
+            "pm.variables.set('s4_new_hash', h);"]
+
+s4_auth = [login('01', 'admin', 'muhammad_admin', 's4'), login('02', 'analyst', 'demo_analyst', 's4'),
+           login('03', 'employee', 'demo_employee', 's4'), login('04', 'auditor', 'demo_auditor', 's4')]
+
+s4_main = [
+    s4('10 Add IP Address threat (High)', 'POST', '/threats', 'Adds a malicious IP indicator. Format is validated as IPv4/IPv6.',
+       201, 'admin', IP_THREAT,
+       tests=[save('s4_threat_ip'), "if (pm.response.code === 201) pm.environment.set('s4_ip', pm.response.json().data.threat_value);"]),
+    s4('11 Add Domain threat (Critical, normalised)', 'POST', '/threats',
+       'Adds a phishing domain. Mixed case and trailing dot are normalised to lower case before storing.',
+       201, 'admin', {'threat_type': 'Domain', 'threat_value': 'Phish-Bank-{{$timestamp}}.NET.',
+                      'description': 'Credential phishing site imitating a bank', 'severity': 'Critical',
+                      'source': 'PhishTank'},
+       tests=[save('s4_threat_domain'),
+              "pm.test('Domain stored lower-case', () => pm.expect(pm.response.json().data.threat_value).to.match(/^phish-bank-\\d+\\.net$/));"]),
+    s4('12 Add File Hash threat (Medium)', 'POST', '/threats', 'Adds a SHA-256 malware hash (generated per run).', 201, 'admin',
+       {'threat_type': 'File Hash', 'threat_value': '{{s4_new_hash}}', 'description': 'Dropper attached to phishing email',
+        'severity': 'Medium', 'source': 'VirusTotal'}, pre=NEW_HASH, tests=[save('s4_threat_hash')]),
+    s4('13 Analyst retrieves all threats', 'GET', '/threats', 'Lists all indicators with severity, source and date added.',
+       200, 'analyst', tests=["pm.test('Has count', () => pm.expect(pm.response.json().count).to.be.at.least(3));"]),
+    s4('14 Auditor retrieves specific threat', 'GET', '/threats/{{s4_threat_ip}}', 'Read-only auditor views one indicator.',
+       200, 'auditor'),
+    s4('15 Search by threat type', 'GET', '/threats/search?threat_type=Domain', 'Exact match on threat type.', 200, 'analyst',
+       tests=["pm.test('Only domains', () => pm.response.json().data.forEach(t => pm.expect(t.threat_type).to.eql('Domain')));"]),
+    s4('16 Search by severity and value', 'GET', '/threats/search?severity=Critical&threat_value=phish-bank',
+       'Filters combine with AND; threat_value is a case-insensitive substring match.', 200, 'analyst',
+       tests=["pm.test('At least one result', () => pm.expect(pm.response.json().count).to.be.at.least(1));"]),
+    s4('17 Search by source', 'GET', '/threats/search?source=virustotal', 'Case-insensitive substring match on source.', 200, 'admin'),
+    s4('18 Update threat information', 'PUT', '/threats/{{s4_threat_ip}}',
+       'Updates description, severity and source. Type and value are immutable.', 200, 'admin',
+       {'description': 'Confirmed C2 server after incident investigation', 'severity': 'Critical', 'source': 'Internal SOC'},
+       tests=["pm.test('Severity now Critical', () => pm.expect(pm.response.json().data.severity).to.eql('Critical'));"]),
+    s4('19 Delete threat indicator', 'DELETE', '/threats/{{s4_threat_hash}}', 'Administrator removes an indicator.', 200, 'admin'),
+    s4('20 Deleted threat is gone', 'GET', '/threats/{{s4_threat_hash}}', 'Confirms deletion.', 404, 'admin'),
+]
+
+s4_errors = [
+    s4('30 No token', 'GET', '/threats', 'Authentication error: missing Authorization header.', 401),
+    s4('31 Employee lists threats', 'GET', '/threats', 'Permission error: employees have no threat intelligence access.', 403, 'employee'),
+    s4('32 Analyst deletes threat', 'DELETE', '/threats/{{s4_threat_ip}}', 'Permission error: only administrators delete.', 403, 'analyst'),
+    s4('33 Duplicate indicator', 'POST', '/threats', 'Same type and value as request 10.', 409, 'admin',
+       {**IP_THREAT, 'threat_value': '{{s4_ip}}'}),
+    s4('34 Invalid IP format', 'POST', '/threats', 'Validation error: not an IP address.', 400, 'admin',
+       {**IP_THREAT, 'threat_value': '999.10.10.10'}),
+    s4('35 Invalid domain format', 'POST', '/threats', 'Validation error: not a domain name.', 400, 'admin',
+       {**IP_THREAT, 'threat_type': 'Domain', 'threat_value': 'not a domain!'}),
+    s4('36 Invalid hash format', 'POST', '/threats', 'Validation error: hash must be 32/40/64 hex characters.', 400, 'admin',
+       {**IP_THREAT, 'threat_type': 'File Hash', 'threat_value': 'abc123'}),
+    s4('37 Invalid severity', 'POST', '/threats', 'Validation error: severity must be Low/Medium/High/Critical.', 400, 'admin',
+       {**IP_THREAT, 'severity': 'Extreme'}),
+    s4('38 Missing required fields', 'POST', '/threats', 'Validation error: only threat_type supplied.', 400, 'admin',
+       {'threat_type': 'Domain'}),
+    s4('39 Update read-only field', 'PUT', '/threats/{{s4_threat_ip}}', 'Validation error: threat_value cannot be changed.',
+       400, 'admin', {'threat_value': '1.1.1.1'}),
+    s4('40 Threat not found', 'GET', '/threats/999999', 'Resource error: indicator ID does not exist.', 404, 'admin'),
+    s4('41 Unsupported search field', 'GET', '/threats/search?description=tor', 'Validation error: field is not searchable.',
+       400, 'analyst'),
+]
+
 collection = {
     'info': {'name': f'{AUTHOR} - Services 3, 4, 9',
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
              'description': 'One folder per independent service; each service runs on its own port with its own '
                             'database and tokens. Run each service folder top to bottom against your local servers. '
                             'Local auth adapter only; integrate with team identity/audit services later.'},
-    'variable': [{'key': 's3_url', 'value': 'http://127.0.0.1:5003', 'type': 'string'}],
+    'variable': [{'key': 's3_url', 'value': 'http://127.0.0.1:5003', 'type': 'string'},
+                 {'key': 's4_url', 'value': 'http://127.0.0.1:5004', 'type': 'string'}],
     'item': [{'name': 'Service 3 - Incident Management (port 5003)',
               'item': [{'name': '1 Authentication', 'item': auth},
                        {'name': '2 Incident lifecycle', 'item': lifecycle},
-                       {'name': '3 Error handling', 'item': errors}]}],
+                       {'name': '3 Error handling', 'item': errors}]},
+             {'name': 'Service 4 - Threat Intelligence (port 5004)',
+              'item': [{'name': '1 Authentication', 'item': s4_auth},
+                       {'name': '2 Threat indicators', 'item': s4_main},
+                       {'name': '3 Error handling', 'item': s4_errors}]}],
 }
 with open(sys.argv[1], 'w', encoding='utf-8', newline='\n') as handle:
     json.dump(collection, handle, indent=2)

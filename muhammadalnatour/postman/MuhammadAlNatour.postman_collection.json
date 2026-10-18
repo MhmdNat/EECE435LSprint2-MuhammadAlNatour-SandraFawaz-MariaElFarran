@@ -9,6 +9,11 @@
       "key": "s3_url",
       "value": "http://127.0.0.1:5003",
       "type": "string"
+    },
+    {
+      "key": "s4_url",
+      "value": "http://127.0.0.1:5004",
+      "type": "string"
     }
   ],
   "item": [
@@ -1285,6 +1290,1074 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service 4 - Threat Intelligence (port 5004)",
+      "item": [
+        {
+          "name": "1 Authentication",
+          "item": [
+            {
+              "name": "01 Login admin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"muhammad_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s4_token_admin', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "02 Login analyst",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s4_token_analyst', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "03 Login employee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s4_token_employee', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "04 Login auditor",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/dev/login",
+                "description": "Local development identity adapter. Set demo_password in a local Postman environment; the token is saved automatically. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 200) pm.environment.set('s4_token_auditor', pm.response.json().data.access_token);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2 Threat indicators",
+          "item": [
+            {
+              "name": "10 Add IP Address threat (High)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Adds a malicious IP indicator. Format is validated as IPv4/IPv6. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"IP Address\",\n  \"threat_value\": \"{{$randomIP}}\",\n  \"description\": \"Tor exit node seen brute-forcing VPN logins\",\n  \"severity\": \"High\",\n  \"source\": \"AbuseIPDB\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s4_threat_ip', pm.response.json().data.id);",
+                      "if (pm.response.code === 201) pm.environment.set('s4_ip', pm.response.json().data.threat_value);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "11 Add Domain threat (Critical, normalised)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Adds a phishing domain. Mixed case and trailing dot are normalised to lower case before storing. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"Domain\",\n  \"threat_value\": \"Phish-Bank-{{$timestamp}}.NET.\",\n  \"description\": \"Credential phishing site imitating a bank\",\n  \"severity\": \"Critical\",\n  \"source\": \"PhishTank\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s4_threat_domain', pm.response.json().data.id);",
+                      "pm.test('Domain stored lower-case', () => pm.expect(pm.response.json().data.threat_value).to.match(/^phish-bank-\\d+\\.net$/));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12 Add File Hash threat (Medium)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Adds a SHA-256 malware hash (generated per run). Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"File Hash\",\n  \"threat_value\": \"{{s4_new_hash}}\",\n  \"description\": \"Dropper attached to phishing email\",\n  \"severity\": \"Medium\",\n  \"source\": \"VirusTotal\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "let h = ''; for (let i = 0; i < 64; i++) h += '0123456789abcdef'[Math.floor(Math.random() * 16)];",
+                      "pm.variables.set('s4_new_hash', h);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "if (pm.response.code === 201) pm.environment.set('s4_threat_hash', pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "13 Analyst retrieves all threats",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Lists all indicators with severity, source and date added. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Has count', () => pm.expect(pm.response.json().count).to.be.at.least(3));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14 Auditor retrieves specific threat",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/{{s4_threat_ip}}",
+                "description": "Read-only auditor views one indicator. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_auditor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "15 Search by threat type",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/search?threat_type=Domain",
+                "description": "Exact match on threat type. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Only domains', () => pm.response.json().data.forEach(t => pm.expect(t.threat_type).to.eql('Domain')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "16 Search by severity and value",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/search?severity=Critical&threat_value=phish-bank",
+                "description": "Filters combine with AND; threat_value is a case-insensitive substring match. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('At least one result', () => pm.expect(pm.response.json().count).to.be.at.least(1));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "17 Search by source",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/search?source=virustotal",
+                "description": "Case-insensitive substring match on source. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "18 Update threat information",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats/{{s4_threat_ip}}",
+                "description": "Updates description, severity and source. Type and value are immutable. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Confirmed C2 server after incident investigation\",\n  \"severity\": \"Critical\",\n  \"source\": \"Internal SOC\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Severity now Critical', () => pm.expect(pm.response.json().data.severity).to.eql('Critical'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "19 Delete threat indicator",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/{{s4_threat_hash}}",
+                "description": "Administrator removes an indicator. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "20 Deleted threat is gone",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/{{s4_threat_hash}}",
+                "description": "Confirms deletion. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3 Error handling",
+          "item": [
+            {
+              "name": "30 No token",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Authentication error: missing Authorization header. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "31 Employee lists threats",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Permission error: employees have no threat intelligence access. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_employee}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "32 Analyst deletes threat",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/{{s4_threat_ip}}",
+                "description": "Permission error: only administrators delete. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "33 Duplicate indicator",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Same type and value as request 10. Expected HTTP status: 409. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"IP Address\",\n  \"threat_value\": \"{{s4_ip}}\",\n  \"description\": \"Tor exit node seen brute-forcing VPN logins\",\n  \"severity\": \"High\",\n  \"source\": \"AbuseIPDB\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "34 Invalid IP format",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Validation error: not an IP address. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"IP Address\",\n  \"threat_value\": \"999.10.10.10\",\n  \"description\": \"Tor exit node seen brute-forcing VPN logins\",\n  \"severity\": \"High\",\n  \"source\": \"AbuseIPDB\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "35 Invalid domain format",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Validation error: not a domain name. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"Domain\",\n  \"threat_value\": \"not a domain!\",\n  \"description\": \"Tor exit node seen brute-forcing VPN logins\",\n  \"severity\": \"High\",\n  \"source\": \"AbuseIPDB\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "36 Invalid hash format",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Validation error: hash must be 32/40/64 hex characters. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"File Hash\",\n  \"threat_value\": \"abc123\",\n  \"description\": \"Tor exit node seen brute-forcing VPN logins\",\n  \"severity\": \"High\",\n  \"source\": \"AbuseIPDB\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "37 Invalid severity",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Validation error: severity must be Low/Medium/High/Critical. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"IP Address\",\n  \"threat_value\": \"{{$randomIP}}\",\n  \"description\": \"Tor exit node seen brute-forcing VPN logins\",\n  \"severity\": \"Extreme\",\n  \"source\": \"AbuseIPDB\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "38 Missing required fields",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Validation error: only threat_type supplied. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"Domain\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "39 Update read-only field",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats/{{s4_threat_ip}}",
+                "description": "Validation error: threat_value cannot be changed. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_value\": \"1.1.1.1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "40 Threat not found",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/999999",
+                "description": "Resource error: indicator ID does not exist. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "41 Unsupported search field",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/search?description=tor",
+                "description": "Validation error: field is not searchable. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s4_token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
                       "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
                       "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
                     ]
