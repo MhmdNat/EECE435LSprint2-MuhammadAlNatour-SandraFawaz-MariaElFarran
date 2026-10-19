@@ -85,7 +85,7 @@ Copy `data.token` into Postman's **Authorization > Bearer Token** for protected 
 
 Route families are `/users`, `/logs` and `/notifications`, respectively. Notifications are created through the API; there are no automatic notification triggers.
 
-## 5. Option A: why Service 1 can return 500
+## 5. Why Service 1 can return 500
 
 Services 1 and 8 send audit records using HTTP `POST http://127.0.0.1:5005/logs`, with a five-second timeout. They create and automatically refresh an internal administrator token in-process, without an HTTP login request or an audit entry for token creation.
 
