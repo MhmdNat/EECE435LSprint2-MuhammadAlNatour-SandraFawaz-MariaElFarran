@@ -1,15 +1,21 @@
 import os
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from flask import request
+from flask import g, request
 
-from service1.database import get_user_by_id
+from service1.database import get_user_by_id, get_user_by_username
 
 
 ROLES = (
     "Security Administrator", "Security Analyst", "Regular Employee/User", "Auditor"
 )
+_audit_token_lock = threading.Lock()
+_audit_token = None
+_audit_token_key = None
+_audit_token_refresh_at = 0.0
 
 
 class APIError(Exception):
@@ -34,6 +40,25 @@ def issue_token(user):
          "exp": issued_at + timedelta(hours=1)},
         get_signing_secret(), algorithm="HS256",
     )
+
+
+def get_audit_token():
+    global _audit_token, _audit_token_key, _audit_token_refresh_at
+    username = os.environ.get("AUDIT_ADMIN_USERNAME", "").strip()
+    if not username:
+        raise RuntimeError("AUDIT_ADMIN_USERNAME is required.")
+    user = get_user_by_username(username)
+    if (user is None or user["account_status"] != "Active"
+            or user["role"] != "Security Administrator"):
+        raise RuntimeError("The audit account must be an Active Security Administrator.")
+    key = (os.environ.get("DATABASE_PATH"), user["user_id"], user["username"],
+           get_signing_secret())
+    with _audit_token_lock:
+        if key != _audit_token_key or time.monotonic() >= _audit_token_refresh_at:
+            _audit_token = issue_token(user)
+            _audit_token_key = key
+            _audit_token_refresh_at = time.monotonic() + 3540
+        return _audit_token
 
 
 def authenticate_request():
@@ -61,6 +86,7 @@ def authenticate_request():
     user = get_user_by_id(int(subject))
     if user is None or user["username"] != claims["username"]:
         raise APIError("Invalid or expired token", 401)
+    g.authenticated_user = user
     if user["account_status"] != "Active":
         raise APIError("Account is inactive or suspended", 403)
     return user

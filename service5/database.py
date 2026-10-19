@@ -35,25 +35,30 @@ def create_db_table():
         conn.close()
 
 
+def _insert_log(conn, log):
+    if log["user_id"] is not None and conn.execute(
+        "SELECT 1 FROM users WHERE user_id = ?", (log["user_id"],)
+    ).fetchone() is None:
+        raise UserNotFoundError()
+    cursor = conn.execute(
+        """INSERT INTO logs
+           (user_id, action, description, timestamp, severity, related_service)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (log["user_id"], log["action"], log["description"], utc_timestamp(),
+         log["severity"], log["related_service"]),
+    )
+    row = conn.execute(
+        "SELECT * FROM logs WHERE log_id = ?", (cursor.lastrowid,)
+    ).fetchone()
+    return dict(row)
+
+
 def insert_log(log):
     conn = connect_to_db()
     try:
-        if log["user_id"] is not None and conn.execute(
-            "SELECT 1 FROM users WHERE user_id = ?", (log["user_id"],)
-        ).fetchone() is None:
-            raise UserNotFoundError()
-        cursor = conn.execute(
-            """INSERT INTO logs
-               (user_id, action, description, timestamp, severity, related_service)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (log["user_id"], log["action"], log["description"], utc_timestamp(),
-             log["severity"], log["related_service"]),
-        )
-        row = conn.execute(
-            "SELECT * FROM logs WHERE log_id = ?", (cursor.lastrowid,)
-        ).fetchone()
+        inserted = _insert_log(conn, log)
         conn.commit()
-        return dict(row)
+        return inserted
     except sqlite3.IntegrityError:
         conn.rollback()
         if log["user_id"] is not None and conn.execute(
@@ -111,14 +116,21 @@ def search_logs(filters):
         conn.close()
 
 
-def delete_log(log_id):
+def delete_log(log_id, actor_id):
     conn = connect_to_db()
     try:
         cursor = conn.execute("DELETE FROM logs WHERE log_id = ?", (log_id,))
         if cursor.rowcount == 0:
             raise LogNotFoundError()
+        _insert_log(conn, {
+            "user_id": actor_id,
+            "action": "Data modification operations",
+            "description": f"Deleted log {log_id}.",
+            "severity": "Information",
+            "related_service": "Security Audit Logging Service",
+        })
         conn.commit()
-    except (sqlite3.Error, LogNotFoundError):
+    except (sqlite3.Error, LogNotFoundError, UserNotFoundError):
         conn.rollback()
         raise
     finally:
