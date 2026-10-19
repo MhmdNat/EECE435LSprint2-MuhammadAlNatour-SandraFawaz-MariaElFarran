@@ -84,30 +84,3 @@ Send `POST http://127.0.0.1:5001/users/login` with JSON fields `identifier` (use
 Copy `data.token` into Postman's **Authorization > Bearer Token** for protected requests. Tokens expire after one hour. Each service enforces current account status, roles and ownership.
 
 Route families are `/users`, `/logs` and `/notifications`, respectively. Notifications are created through the API; there are no automatic notification triggers.
-
-## 5. Why Service 1 can return 500
-
-Services 1 and 8 send audit records using HTTP `POST http://127.0.0.1:5005/logs`, with a five-second timeout. They create and automatically refresh an internal administrator token in-process, without an HTTP login request or an audit entry for token creation.
-
-For an audited action, the order is:
-
-**Perform action -> commit and close SQLite connection -> send audit record -> return success.**
-
-Under the approved **Option A**, if the audit write fails, the client receives HTTP **500**:
-
-```json
-{"status":"error","message":"An unexpected server error occurred"}
-```
-
-**The action may already be committed and is not rolled back.** Login may update `last_login_date`, or registration may create a user, despite returning 500. Check the resulting state before retrying a write.
-
-Common causes:
-
-- Service 5 is stopped or cannot be reached on port 5005.
-- `AUDIT_ADMIN_USERNAME` is missing, or its account is missing, inactive, suspended or not a Security Administrator.
-- Services use different `JWT_SECRET` values or database files.
-- The `logs` table was not initialized, or SQLite is locked by an unsaved database-editor transaction.
-
-Authentication and permission failures are also audited, so an intended **401 or 403 can become 500** if logging fails. Successful reads without audit writes do not depend on Service 5 in this way. **Service 8 uses the same Option A behavior.**
-
-Inspect the Service 5 terminal when diagnosing failures: a successful `POST /logs` returns **201**. Our earlier fixes were selecting the valid `sandra_admin` audit account and initializing the missing `logs` table.
