@@ -1,12 +1,14 @@
+import json
 import re
+from urllib.request import Request, urlopen
 
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException, UnsupportedMediaType
 from werkzeug.security import generate_password_hash
 
 from service1 import database
 from service1.auth import (
-    APIError, ROLES, authenticate_request, get_signing_secret, issue_token,
+    APIError, ROLES, authenticate_request, get_audit_token, get_signing_secret, issue_token,
     require_roles,
 )
 
@@ -67,8 +69,41 @@ def success(message, data, status_code=200):
     return jsonify({"message": message, "data": data}), status_code
 
 
+def write_audit_log(user_id, action, description, severity="Information"):
+    token = get_audit_token()
+    body = json.dumps({
+        "user_id": user_id,
+        "action": action,
+        "description": description,
+        "severity": severity,
+        "related_service": "Users and Identity Management Service",
+    }).encode("utf-8")
+    audit_request = Request(
+        "http://127.0.0.1:5005/logs", data=body, method="POST",
+        headers={"Authorization": "Bearer " + token,
+                 "Content-Type": "application/json"},
+    )
+    with urlopen(audit_request, timeout=5.0) as response:
+        if response.status != 201:
+            raise RuntimeError("The audit record could not be stored.")
+
+
 @app.errorhandler(APIError)
 def api_error(error):
+    if error.status_code in (401, 403):
+        if request.endpoint == "api_login_user":
+            user_id = getattr(g, "login_user_id", None)
+            action = "Failed login"
+            description = "Login rejected: " + error.message + "."
+        else:
+            caller = getattr(g, "authenticated_user", None)
+            user_id = caller["user_id"] if caller is not None else None
+            action = "Unauthorized access attempts"
+            description = f"Rejected {request.method} {request.path}."
+        try:
+            write_audit_log(user_id, action, description, "Warning")
+        except Exception:
+            return api_unexpected_error(error)
     return jsonify({"status": "error", "message": error.message}), error.status_code
 
 
@@ -126,7 +161,12 @@ def api_register_user():
         "role": role,
         "password_hash": generate_password_hash(password),
     }
-    return success("User registered successfully", database.insert_user(user), 201)
+    created = database.insert_user(user)
+    write_audit_log(
+        caller["user_id"] if caller is not None else None,
+        "User creation", f"Created user {created['user_id']} ({created['username']}).",
+    )
+    return success("User registered successfully", created, 201)
 
 
 # Author: Sandra Fawaz
@@ -140,10 +180,13 @@ def api_login_user():
     else:
         identifier = validate_username(identifier)
     get_signing_secret()
+    candidate = database.get_user_by_identifier(identifier)
+    g.login_user_id = candidate["user_id"] if candidate is not None else None
     user = database.login_user(identifier, password)
     if user is None:
         raise APIError("Invalid credentials", 401)
     token = issue_token(user)
+    write_audit_log(user["user_id"], "Successful login", "User authenticated successfully.")
     return success("Authentication successful", {"token": token, "user": user})
 
 
@@ -159,7 +202,10 @@ def api_update_user(user_id):
     changes = {field: text_field(data, field) for field in data}
     if "email" in changes:
         changes["email"] = validate_email(changes["email"])
-    return success("User updated successfully", database.update_user(user_id, changes))
+    updated = database.update_user(user_id, changes)
+    write_audit_log(caller["user_id"], "Data modification operations",
+                    f"Updated user {user_id} ({', '.join(sorted(changes))}).")
+    return success("User updated successfully", updated)
 
 
 # Author: Sandra Fawaz
@@ -169,6 +215,7 @@ def api_delete_user(user_id):
     require_roles(caller, (ADMIN,))
     user_id = parse_user_id(user_id)
     database.delete_user(user_id)
+    write_audit_log(caller["user_id"], "User deletion", f"Deleted user {user_id}.")
     return success("User deleted successfully", {"user_id": user_id})
 
 

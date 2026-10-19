@@ -116,6 +116,20 @@ def get_user_by_username(username):
         conn.close()
 
 
+def get_user_by_identifier(identifier):
+    conn = connect_to_db()
+    try:
+        row = conn.execute(
+            """SELECT user_id, full_name, username, email, department, role,
+                      account_status, created_date, last_login_date
+               FROM users WHERE username = ? OR email = ?""",
+            (identifier, identifier),
+        ).fetchone()
+        return dict(row) if row is not None else None
+    finally:
+        conn.close()
+
+
 def insert_user(user, *, account_status="Active"):
     conn = connect_to_db()
     try:

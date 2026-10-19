@@ -1,7 +1,7 @@
 from datetime import date
 import re
 
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException, UnsupportedMediaType
 
 import service1.auth as auth
@@ -53,6 +53,18 @@ def success(message, data, status_code=200):
 
 @app.errorhandler(auth.APIError)
 def api_error(error):
+    if error.status_code in (401, 403):
+        caller = getattr(g, "authenticated_user", None)
+        try:
+            database.insert_log({
+                "user_id": caller["user_id"] if caller is not None else None,
+                "action": "Unauthorized access attempts",
+                "description": f"Rejected {request.method} {request.path}.",
+                "severity": "Warning",
+                "related_service": "Security Audit Logging Service",
+            })
+        except Exception:
+            return api_unexpected_error(error)
     return jsonify({"status": "error", "message": error.message}), error.status_code
 
 
@@ -152,7 +164,7 @@ def api_delete_log(log_id):
     caller = auth.authenticate_request()
     auth.require_roles(caller, (ADMIN,))
     log_id = parse_id(log_id, "log")
-    database.delete_log(log_id)
+    database.delete_log(log_id, caller["user_id"])
     return success("Log deleted successfully", {"log_id": log_id})
 
 
