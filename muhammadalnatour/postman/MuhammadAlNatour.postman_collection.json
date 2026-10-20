@@ -362,45 +362,6 @@
           ]
         },
         {
-          "name": "09 Service 2 login (maria_admin)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{s2_url}}/mariaelfarran/dev/login",
-            "description": "Service 2 (Maria El Farran) still has its own local login; this token is used only to create the assets below. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                  "if (pm.response.code === 200) pm.environment.set('token_s2_admin', pm.response.json().data.access_token);"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "10 Create asset in Service 2: Mail gateway",
           "request": {
             "method": "POST",
@@ -417,7 +378,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token_s2_admin}}",
+                  "value": "{{token_admin}}",
                   "type": "string"
                 }
               ]
@@ -463,7 +424,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{token_s2_admin}}",
+                  "value": "{{token_admin}}",
                   "type": "string"
                 }
               ]

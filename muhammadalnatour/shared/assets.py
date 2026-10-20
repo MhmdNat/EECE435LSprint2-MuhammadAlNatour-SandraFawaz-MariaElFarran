@@ -1,8 +1,8 @@
 """Client for Service 2 (Asset Management, Maria El Farran) (Muhammad Al Natour).
 
-Used to confirm an incident's affected asset exists before it is stored. Service 2 currently accepts
-only tokens from its own local login, so when ASSET_USERNAME/ASSET_PASSWORD are set the client logs in
-there; without them it sends the Service 1 service-account token (for when Service 2 accepts it).
+Used to confirm an incident's affected asset exists before it is stored. Service 2 accepts Service 1
+tokens, so the client sends the Service 1 service-account token. ASSET_USERNAME/ASSET_PASSWORD (Service 2's
+old local login) are only for an older Service 2; leave them unset.
 """
 import time
 
