@@ -88,6 +88,19 @@ class FakeNotifications:
         return [self.send(uid, title, message, notification_type, severity) for uid in analysts]
 
 
+class FakePlaybooks:
+    """Service 9 stand-in: one Phishing/High playbook."""
+    def __init__(self):
+        self.available = True
+
+    def suggest(self, category, severity):
+        if not self.available:
+            return []
+        if (category, severity) == ('Phishing', 'High'):
+            return [{'id': 1, 'name': 'Phishing Response', 'action_count': 3}]
+        return []
+
+
 def test_config(database_path):
     return {'TESTING': True, 'DATABASE': database_path, 'IDENTITY': FakeIdentity(), 'AUDIT': FakeAudit(),
-            'ASSETS': FakeAssets(), 'NOTIFICATIONS': FakeNotifications()}
+            'ASSETS': FakeAssets(), 'NOTIFICATIONS': FakeNotifications(), 'PLAYBOOKS': FakePlaybooks()}

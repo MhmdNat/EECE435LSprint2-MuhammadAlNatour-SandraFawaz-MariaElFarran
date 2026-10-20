@@ -38,6 +38,13 @@ class Service3Tests(unittest.TestCase):
     def status(self, incident_id, value, role='analyst'):
         return self.call('PUT', f'/incidents/{incident_id}/status', role, json={'status': value})
 
+    def test_incident_shows_suggested_playbooks(self):
+        incident_id = self.create()
+        data = self.call('GET', f'/incidents/{incident_id}').json['data']
+        self.assertEqual(data['suggested_playbooks'], [{'id': 1, 'name': 'Phishing Response', 'action_count': 3}])
+        other = self.create(category='Malware', severity='Low')
+        self.assertEqual(self.call('GET', f'/incidents/{other}').json['data']['suggested_playbooks'], [])
+
     def test_full_lifecycle_with_notes_and_history(self):
         incident_id = self.create()
         self.assertEqual(self.call('PUT', f'/incidents/{incident_id}/assign', json={'analyst_id': 2}).status_code, 200)

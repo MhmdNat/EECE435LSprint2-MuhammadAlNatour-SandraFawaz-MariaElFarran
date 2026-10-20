@@ -6,7 +6,7 @@ from unittest import mock
 
 from flask import Flask
 
-from shared import assets, audit, notifications
+from shared import assets, audit, notifications, playbooks
 from shared.errors import APIError
 from shared.testing import FakeIdentity, issue
 
@@ -100,6 +100,30 @@ class NotificationOutboxTests(unittest.TestCase):
         with mock.patch.object(notifications, 'call') as call:
             self.assertEqual(self.client.send_to_role('analyst', 't', 'm', 'Threat Alert', 'High'), [])
         call.assert_not_called()
+
+
+class PlaybookClientTests(unittest.TestCase):
+    def setUp(self):
+        self.client = playbooks.PlaybookClient('http://playbooks.invalid/muhammadalnatour', FakeIdentity())
+        self.context = Flask(__name__).app_context()
+        self.context.push()
+
+    def tearDown(self):
+        self.context.pop()
+
+    def test_matching_playbooks_are_returned(self):
+        reply = (200, {'data': [{'id': 4, 'name': 'Phishing Response', 'action_count': 3, 'severity': 'High'}]})
+        with mock.patch.object(playbooks, 'call', return_value=reply) as call:
+            self.assertEqual(self.client.suggest('Phishing', 'High'),
+                             [{'id': 4, 'name': 'Phishing Response', 'action_count': 3}])
+        self.assertEqual(call.call_args.args[1], 'http://playbooks.invalid/muhammadalnatour/playbooks'
+                         '?incident_category=Phishing&severity=High')
+
+    def test_unavailable_service9_gives_no_suggestions(self):
+        with mock.patch.object(playbooks, 'call', side_effect=APIError('down', 503)):
+            self.assertEqual(self.client.suggest('Malware', 'Critical'), [])
+        with mock.patch.object(playbooks, 'call', return_value=(500, {})):
+            self.assertEqual(self.client.suggest('Malware', 'Critical'), [])
 
 
 class AssetClientTests(unittest.TestCase):

@@ -13,6 +13,7 @@ from shared.assets import AssetClient  # noqa: E402
 from shared.auth import configure, log_event, roles_allowed  # noqa: E402
 from shared.errors import APIError  # noqa: E402
 from shared.notifications import NotificationClient  # noqa: E402
+from shared.playbooks import PlaybookClient  # noqa: E402
 from incidents import IncidentInput, IncidentRepository, check_visibility  # noqa: E402
 
 PREFIX = '/muhammadalnatour'
@@ -33,6 +34,9 @@ def create_app(config=None):
     if 'NOTIFICATIONS' not in app.config:
         app.config['NOTIFICATIONS'] = NotificationClient(
             os.environ.get('NOTIFICATION_URL', 'http://127.0.0.1:5008'), app.config['IDENTITY'], get_db)
+    if 'PLAYBOOKS' not in app.config:
+        app.config['PLAYBOOKS'] = PlaybookClient(
+            os.environ.get('PLAYBOOK_URL', 'http://127.0.0.1:5009/muhammadalnatour'), app.config['IDENTITY'])
     repository = IncidentRepository()
 
     @app.cli.command('init-db')
@@ -92,7 +96,11 @@ def create_app(config=None):
     @roles_allowed('admin', 'analyst', 'employee', 'auditor')
     def get_incident(incident_id):
         visible_incident(incident_id)
-        return jsonify(status='success', data=repository.details(incident_id))
+        incident = repository.details(incident_id)
+        # Service 9 suggests the response playbooks for this category and severity ([] if it is down).
+        incident['suggested_playbooks'] = current_app.config['PLAYBOOKS'].suggest(incident['category'],
+                                                                                incident['severity'])
+        return jsonify(status='success', data=incident)
 
     @app.put(PREFIX + '/incidents/<int:incident_id>/assign')
     @roles_allowed('admin')
