@@ -7,17 +7,23 @@ import secrets
 import sqlite3
 import time
 import jwt
-from flask import g, request
+from flask import current_app, g, request
 from werkzeug.security import check_password_hash, generate_password_hash
 from vulnerabilities import APIError
 from database import get_db
+from service5_audit import Service5Audit
+
+RELATED_SERVICE = 'Vulnerability Management Service'
 
 
 def log_event(action, description, severity='Warning', user_id=None):
     with get_db():
         get_db().execute(
             'INSERT INTO logs(user_id,action,description,severity_level,related_service) VALUES(?,?,?,?,?)',
-            (user_id, action, description, severity, 'Vulnerability Management'))
+            (user_id, action, description, severity, RELATED_SERVICE))
+    # Local copy above; the same event also goes to Service 5, the team's central audit log.
+    current_app.config.setdefault('AUDIT', Service5Audit(RELATED_SERVICE)).record(
+        get_db(), action, description, severity, user_id)
 
 
 def digest(token):
@@ -34,7 +40,7 @@ def login(body):
     # Always check a hash, even when the username is absent.
     valid = check_password_hash(user['password_hash'] if user else DUMMY_HASH, body['password'])
     if not user or not valid or user['account_status'] != 'Active':
-        log_event('LOGIN_FAILED', 'Login rejected')
+        log_event('Failed login', 'Local login rejected')
         raise APIError('Invalid credentials or inactive account', 401)
     token = secrets.token_urlsafe(32)
     with get_db():
@@ -114,13 +120,13 @@ def roles_allowed(*roles):
                 user = authenticate_service1_user()
             except APIError as error:
                 if error.code == 401:
-                    log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}')
+                    log_event('Unauthorized access attempts', f'{request.method} {request.path}')
                 raise
             if user['account_status'] != 'Active':
-                log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}', user_id=user['id'])
+                log_event('Unauthorized access attempts', f'{request.method} {request.path}', user_id=user['id'])
                 raise APIError('Account is inactive or suspended', 403)
             if user['role'] not in roles:
-                log_event('PERMISSION_DENIED', f'{request.method} {request.path}', user_id=user['id'])
+                log_event('Unauthorized access attempts', f'{request.method} {request.path}', user_id=user['id'])
                 raise APIError('User does not have permission to perform this operation', 403)
             g.user = dict(user)
             return view(*args, **kwargs)

@@ -63,7 +63,7 @@ Base: `http://127.0.0.1:5002/mariaelfarran`
 | Search assets | `GET /assets/search` | Administrator, Analyst, Auditor | 200 |
 | Get asset history (additional) | `GET /assets/{id}/history` | Administrator, Auditor | 200 |
 
-Employees have no access. Analysts do not have list-all access, following Service 2's explicit permission table. All denied authentication/permission attempts create local audit records.
+Employees have no access. Analysts do not have list-all access, following Service 2's explicit permission table. All denied authentication/permission attempts and every asset change are audited. Audit events (asset/vulnerability creation, update and deletion, and every denied request as `Unauthorized access attempts`) are kept in the local `logs` table and also sent to Service 5 (`POST /logs`) through `service5_audit.py`. Events wait in `audit_outbox` until Service 5 accepts them. Set `SERVICE_USERNAME` / `SERVICE_PASSWORD` to a Service 1 administrator account (the service account); `IDENTITY_URL` and `AUDIT_URL` default to `http://127.0.0.1:5001` and `http://127.0.0.1:5005`.
 
 ### Create request
 
@@ -157,7 +157,7 @@ Local authentication uses Werkzeug password hashing and opaque random bearer tok
 This standalone package is ready to run locally, but the following team-level requirements are not claimed as completed:
 
 - Replace `/dev/login` and the local identity lookup with Service 1's verified identity/token mechanism. Reuse actual user IDs. Do not accept a role supplied by a caller. Avoid adding a second conflicting users table to the shared database.
-- Have the team's audit service consume permission violation events through authenticated API calls or a durable outbox. A local `logs` table alone does not demonstrate cross-service communication.
+- Done: audit events go to Service 5 through `service5_audit.py` (local outbox, Service 1 service account).
 - Service 3 should link incidents to `assets.id`; Service 7 should link vulnerabilities to `assets.id`. With a shared database add foreign keys with `ON DELETE RESTRICT`, so referenced assets cannot be deleted. With independent databases provide authenticated lookup/link checks and coordinate deletion. Their schemas/API contracts were unavailable, so no fictitious incident/vulnerability tables are created here.
 - Add analyst visibility checks against related incidents if that interpretation is required by your instructor.
 - Include your team schema/architecture diagrams and document actual service communication in the common report. Your required project name remains the full team name specified by the assignment; this folder is only one service inside it.

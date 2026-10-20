@@ -4,7 +4,7 @@ from flask import Flask,g,jsonify,request
 from werkzeug.exceptions import HTTPException
 from vulnerabilities import APIError,AssetClient,VulnerabilityInput,VulnerabilityRepository
 from database import close_db,initialize,get_db
-from auth import login,roles_allowed
+from auth import log_event,login,roles_allowed
 PREFIX='/mariaelfarran'
 
 def create_app(config=None):
@@ -32,6 +32,7 @@ def create_app(config=None):
     @roles_allowed('admin')
     def create():
         values=VulnerabilityInput.parse(request.get_json()).values;result=repo.create(values,g.user['id'])
+        log_event('Vulnerability creation',f"Vulnerability {result['id']} ({result['cve_identifier']}) created",'Information',g.user['id'])
         response=jsonify(status='success',message='Vulnerability created',data=result)
         response.headers['Location']=f"{PREFIX}/vulnerabilities/{result['id']}";return response,201
     @app.get(PREFIX+'/vulnerabilities')
@@ -49,11 +50,14 @@ def create_app(config=None):
     @app.put(PREFIX+'/vulnerabilities/<int:record_id>')
     @roles_allowed('admin','analyst')
     def update(record_id):
-        return jsonify(status='success',message='Vulnerability updated',data=repo.update(record_id,request.get_json(),g.user['id']))
+        result=repo.update(record_id,request.get_json(),g.user['id'])
+        log_event('Vulnerability update',f"Vulnerability {record_id} updated (status {result['status']})",'Information',g.user['id'])
+        return jsonify(status='success',message='Vulnerability updated',data=result)
     @app.delete(PREFIX+'/vulnerabilities/<int:record_id>')
     @roles_allowed('admin')
     def delete(record_id):
-        repo.delete(record_id,g.user['id']);return jsonify(status='success',message='Vulnerability deleted',deleted_id=record_id)
+        repo.delete(record_id,g.user['id']);log_event('Vulnerability deletion',f'Vulnerability {record_id} deleted','Warning',g.user['id'])
+        return jsonify(status='success',message='Vulnerability deleted',deleted_id=record_id)
     @app.get(PREFIX+'/vulnerabilities/<int:record_id>/history')
     @roles_allowed('admin','analyst','auditor')
     def history(record_id):
