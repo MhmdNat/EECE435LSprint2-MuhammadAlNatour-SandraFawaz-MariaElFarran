@@ -66,7 +66,7 @@ def audit_check(name, service, actions):
 def asset(n, name, asset_type, ip, criticality, var):
     return req(f'{n} Create asset in Service 2: {name}', 'POST', '/assets',
                'Creates a real asset in Service 2 (Maria El Farran); Service 3 checks affected_asset_id against it.', 201,
-               '{{token_s2_admin}}', {'asset_name': name, 'asset_type': asset_type, 'ip_address': ip, 'department': 'IT',
+               '{{token_admin}}', {'asset_name': name, 'asset_type': asset_type, 'ip_address': ip, 'department': 'IT',
                                       'owner_id': 1, 'criticality_level': criticality},
                base='{{s2_url}}', prefix='/mariaelfarran',
                tests=[f"if (pm.response.code === 201) pm.environment.set('{var}', pm.response.json().data.id);"])
@@ -81,10 +81,6 @@ setup = [
     login('06', 'auditor', 'seed_auditor'), login('07', 'analyst2', 'seed_analyst2'),
     s1('08 Login with wrong password', 'POST', '/users/login', 'Failed authentication in Service 1.', 401,
        {'identifier': 'seed_admin', 'password': 'wrong-password'}),
-    req('09 Service 2 login (maria_admin)', 'POST', '/dev/login',
-        'Service 2 (Maria El Farran) still has its own local login; this token is used only to create the assets below.',
-        200, body={'username': 'maria_admin', 'password': '{{demo_password}}'}, base='{{s2_url}}', prefix='/mariaelfarran',
-        tests=["if (pm.response.code === 200) pm.environment.set('token_s2_admin', pm.response.json().data.access_token);"]),
     asset('10', 'Mail gateway', 'Server', '10.20.0.5', 'High', 's2_asset_1'),
     asset('11', 'Finance file server', 'Server', '10.20.0.9', 'Critical', 's2_asset_2'),
 ]

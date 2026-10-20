@@ -56,9 +56,7 @@ Service 6 uses Service 1 JWTs, the shared `JWT_SECRET`, and the team’s identit
 
 `/session/login` is a proxy to the real Service 1 login endpoint, not a new identity provider. Service 1 itself records every login as `Successful login` or `Failed login` in Service 5, so the proxy does not log logins again. **Activity statistics count these Service 1 login events**, whether the login went through the proxy or directly to Service 1.
 
-Services 2 and 7 currently use their earlier local opaque tokens. A temporary **source credential bridge** logs into Service 2 as the existing `maria_admin` and uses that token for both source APIs. Report callers still authenticate through Service 1; an employee/analyst cannot bypass report authorization by supplying a local token. The response `sources` field discloses which sources use the bridge. When the team migrates Services 2/7 to Service 1, set `REPORT_LEGACY_SOURCES` to an empty string and remove the local credentials.
-
-The bridge uses an administrator source account to read these two services, so the local test architecture is not yet a single identity system. Service 6 nevertheless communicates with all six actual APIs. Database screenshots and IDs must distinguish the legacy asset owner IDs from Service 1 IDs.
+Services 2 and 7 now accept Service 1 JWTs, so by default Service 6 forwards the caller's Service 1 token to every source, including assets and vulnerabilities. The old **source credential bridge** (a Service 2 local login as `maria_admin`) is only used for sources listed in `REPORT_LEGACY_SOURCES`, which is now empty by default. The response `sources` field shows which authentication each source used.
 
 Every permitted report request records `Report generation`; authentication/permission violations are recorded too. Events first enter Service 6’s `audit_outbox`, then go to Service 5 with the service account. Undelivered or rejected events remain queued; no successful delivery is claimed for pending events. `audit_pending` makes incomplete delivery visible. Outbox retries occur when the next audit event is recorded, not through a background scheduler. At-least-once delivery may duplicate an event after a lost response; Service 5 does not expose an idempotency key.
 
@@ -100,7 +98,7 @@ The local launcher supplies these automatically after prompting privately. For m
 | `LOCAL_SOURCE_USERNAME`, `LOCAL_SOURCE_PASSWORD` | Existing Service 2 account; username defaults to `maria_admin` |
 | `LOCAL_SOURCE_TOKEN` | Optional existing opaque token instead of local username/password; expires normally |
 | `LOCAL_LOGIN_URL` | Default Service 2 `/mariaelfarran/dev/login` |
-| `REPORT_LEGACY_SOURCES` | Default `assets,vulnerabilities`; empty after those services migrate to Service 1 |
+| `REPORT_LEGACY_SOURCES` | Default empty (all sources use Service 1 tokens); set `assets,vulnerabilities` only for an old Service 2/7 with local login |
 | `REPORT_USERS_URL`, `REPORT_ASSETS_URL`, `REPORT_INCIDENTS_URL`, `REPORT_THREATS_URL`, `REPORT_ACTIVITY_URL`, `REPORT_VULNERABILITIES_URL` | Override individual source URLs |
 | `REPORT_DATABASE` | Service 6’s own audit outbox file |
 

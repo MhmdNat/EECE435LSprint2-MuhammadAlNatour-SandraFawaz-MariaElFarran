@@ -42,10 +42,9 @@ $env:SERVICE_USERNAME = 'svc_muhammadalnatour'
 $env:SERVICE_PASSWORD = $Password
 # Services 1 and 8 send their own audit events as this Active administrator (created by the seed below).
 $env:AUDIT_ADMIN_USERNAME = 'seed_admin'
-# Service 2 still uses its own local login; Service 3 signs in there to check affected assets.
-$env:ASSET_USERNAME = 'maria_admin'
-$env:ASSET_PASSWORD = $Password
-if (-not $env:ASSET_DATABASE) { $env:ASSET_DATABASE = Join-Path $PSScriptRoot 'instancessets.sqlite3' }
+# Service 2 accepts Service 1 tokens, so Service 3 checks assets with the service account (no Service 2 login).
+Remove-Item Env:ASSET_USERNAME, Env:ASSET_PASSWORD -ErrorAction SilentlyContinue
+# Service 2 keeps its default database (service2-mariaelfarran\instance\assets.sqlite3) unless ASSET_DATABASE is set.
 if (-not $env:DATABASE_PATH) { $env:DATABASE_PATH = Join-Path $SandraRoot 'database.db' }
 
 # Prefer the py launcher, then a real python.exe; a bare "python" can resolve to a stray file or Store alias.

@@ -20,7 +20,7 @@ Every service here is **independent**: it has its own Flask app, port, SQLite da
 | 3 | Service 2 (5002) | `GET /mariaelfarran/assets/{id}` | Reject incidents whose affected asset does not exist |
 | 3 | Service 8 (5008) | `POST /notifications` | Tell the analyst an incident was assigned to them (`Incident Assignment`) |
 
-Service-to-service calls use a **service account**, `svc_muhammadalnatour`, an Administrator registered in Service 1. Service 5 only accepts logs from administrators, so a request made by an analyst or employee cannot write its own audit record. If Service 5 is down, events wait in each service's `audit_outbox` table and are re-sent before the next event; Service 3's notifications work the same way through `notification_outbox`. Service 2 still has its own local login, so Service 3 signs in there with `ASSET_USERNAME`/`ASSET_PASSWORD`.
+Service-to-service calls use a **service account**, `svc_muhammadalnatour`, an Administrator registered in Service 1. Service 5 only accepts logs from administrators, so a request made by an analyst or employee cannot write its own audit record. If Service 5 is down, events wait in each service's `audit_outbox` table and are re-sent before the next event; Service 3's notifications work the same way through `notification_outbox`. Service 2 accepts Service 1 tokens, so Service 3 checks assets with the service account.
 
 Planned next: Service 3 → Service 9 (suggest playbook), Service 3 → Service 4 (indicator lookup).
 
@@ -34,7 +34,7 @@ All the services started together must share the same `JWT_SECRET`.
 | `DATABASE_PATH`, `SEED_PASSWORD` | 1, 5 | see Service 1 |
 | `IDENTITY_URL` / `AUDIT_URL` | 3, 4, 9 | `http://127.0.0.1:5001` / `http://127.0.0.1:5005` (defaults) |
 | `SERVICE_USERNAME` / `SERVICE_PASSWORD` | 3, 4, 9 | `svc_muhammadalnatour` / its password |
-| `ASSET_URL`, `ASSET_USERNAME` / `ASSET_PASSWORD` | 3 | `http://127.0.0.1:5002/mariaelfarran` (default), `maria_admin` / its Service 2 password |
+| `ASSET_URL` | 3 | `http://127.0.0.1:5002/mariaelfarran` (default) |
 | `NOTIFICATION_URL` | 3 | `http://127.0.0.1:5008` (default) |
 | `AUDIT_ADMIN_USERNAME` | 1, 8 | `seed_admin` (an Active administrator; Services 1 and 8 send their own audit events as this user) |
 
@@ -53,7 +53,7 @@ The script asks for a password, uses it for the seeded Service 1 users and the s
 `postman/MuhammadAlNatour.postman_collection.json`:
 
 1. Create a local environment with `demo_password` set to the same password. Do not commit it.
-2. Run **0 Setup - Service 1 login** first. It logs in every role, saves `token_*` and `user_id_*`, registers `seed_analyst2` and the service account (409 on later runs is expected), then logs in to Service 2 and creates the two assets the incidents refer to.
+2. Run **0 Setup - Service 1 login** first. It logs in every role, saves `token_*` and `user_id_*`, registers `seed_analyst2` and the service account (409 on later runs is expected), then creates the two Service 2 assets the incidents refer to (with the Service 1 admin token).
 3. Run each service folder top to bottom. Each one ends by checking that its audit events reached Service 5.
 
 Command line (all folders): `npx newman run postman/MuhammadAlNatour.postman_collection.json --env-var demo_password=YOUR_PASSWORD`

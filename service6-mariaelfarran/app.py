@@ -17,7 +17,7 @@ def create_app(config=None):
     app=Flask(__name__,static_folder=None)
     app.config.update(DATABASE=os.environ.get('REPORT_DATABASE',str(Path(__file__).parent/'instance/reports.sqlite3')),
         SOURCE_URLS={n:os.environ.get('REPORT_'+n.upper()+'_URL',url) for n,url in DEFAULTS.items()},
-        LEGACY_SOURCES=set(filter(None,os.environ.get('REPORT_LEGACY_SOURCES','assets,vulnerabilities').split(','))),
+        LEGACY_SOURCES=set(filter(None,os.environ.get('REPORT_LEGACY_SOURCES','').split(','))),
         LOCAL_TOKEN=LocalSourceToken(),DATA_SOURCE=HTTPDataSource(),LOGIN_CALL=call,MAX_CONTENT_LENGTH=16384)
     app.config.update(config or {});Path(app.config['DATABASE']).parent.mkdir(parents=True,exist_ok=True)
     app.teardown_appcontext(close_db);configure(app,'Security Reports Service',get_db)
