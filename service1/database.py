@@ -203,6 +203,37 @@ def update_user(user_id, changes):
         conn.close()
 
 
+def update_user_role(user_id, role):
+    conn = connect_to_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            """SELECT user_id, full_name, username, email, department, role,
+                      account_status, created_date, last_login_date
+               FROM users WHERE user_id = ?""",
+            (user_id,),
+        ).fetchone()
+        if row is None:
+            raise UserNotFoundError()
+        old_role = row["role"]
+        changed = old_role != role
+        if changed:
+            conn.execute("UPDATE users SET role = ? WHERE user_id = ?", (role, user_id))
+            row = conn.execute(
+                """SELECT user_id, full_name, username, email, department, role,
+                          account_status, created_date, last_login_date
+                   FROM users WHERE user_id = ?""",
+                (user_id,),
+            ).fetchone()
+        conn.commit()
+        return dict(row), old_role, changed
+    except (sqlite3.Error, UserNotFoundError):
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def delete_user(user_id):
     conn = connect_to_db()
     try:
