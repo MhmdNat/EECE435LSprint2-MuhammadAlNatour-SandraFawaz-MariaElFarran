@@ -214,7 +214,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Actual rejected login; creates LOGIN_FAILED through Service 5. Expected HTTP 401. Maria El Farran.",
+            "description": "Actual rejected login; Service 1 records it as 'Failed login' in Service 5. Expected HTTP 401. Maria El Farran.",
             "auth": {
               "type": "noauth"
             },
@@ -2131,9 +2131,9 @@
           "name": "61 Verify reports audit delivery",
           "request": {
             "method": "GET",
-            "url": "{{audit_url}}/logs/search?related_service=Security%20Reports",
+            "url": "{{audit_url}}/logs/search?related_service=Security%20Reports%20Service",
             "header": [],
-            "description": "Shows real login, permission-denial and report-request audit events. Expected HTTP 200. Maria El Farran.",
+            "description": "Shows permission-denial and report-generation audit events (logins are recorded by Service 1). Expected HTTP 200. Maria El Farran.",
             "auth": {
               "type": "bearer",
               "bearer": [

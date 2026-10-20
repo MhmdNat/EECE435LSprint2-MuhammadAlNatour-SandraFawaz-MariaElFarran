@@ -23,7 +23,7 @@ def create_app(config=None):
     app.config.update(config or {})
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
-    configure(app, 'Threat Intelligence', get_db)
+    configure(app, 'Threat Intelligence Service', get_db)
     repository = ThreatRepository()
 
     @app.cli.command('init-db')
@@ -53,7 +53,7 @@ def create_app(config=None):
     @roles_allowed('admin')
     def create_threat():
         threat = repository.create(ThreatInput.parse(request.get_json()).values, g.user['id'])
-        log_event('THREAT_CREATED', f"{threat['threat_type']} indicator {threat['id']} ({threat['severity']}) added",
+        log_event('Threat creation', f"{threat['threat_type']} indicator {threat['id']} ({threat['severity']}) added",
                   'Information', g.user['id'])
         response = jsonify(status='success', message='Threat indicator created', data=threat)
         response.headers['Location'] = f"{PREFIX}/threats/{threat['id']}"
@@ -85,7 +85,7 @@ def create_app(config=None):
         values = ThreatInput.parse(request.get_json(), partial=True).values
         before, after = repository.update(threat_id, values)
         changes = ', '.join(f'{key}: {before[key]} -> {after[key]}' for key in values if before[key] != after[key])
-        log_event('THREAT_UPDATED', f'Threat {threat_id} updated ({changes or "no changes"})',
+        log_event('Threat update', f'Threat {threat_id} updated ({changes or "no changes"})',
                   'Information', g.user['id'])
         return jsonify(status='success', message='Threat indicator updated', data=after)
 
@@ -93,7 +93,7 @@ def create_app(config=None):
     @roles_allowed('admin')
     def delete_threat(threat_id):
         threat = repository.delete(threat_id)
-        log_event('THREAT_DELETED', f"Threat {threat_id} ({threat['threat_type']} {threat['threat_value']}) deleted",
+        log_event('Threat deletion', f"Threat {threat_id} ({threat['threat_type']} {threat['threat_value']}) deleted",
                   'Warning', g.user['id'])
         return jsonify(status='success', message='Threat indicator deleted', deleted_id=threat_id)
 

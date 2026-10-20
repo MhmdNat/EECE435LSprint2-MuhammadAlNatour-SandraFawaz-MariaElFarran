@@ -105,7 +105,7 @@ class PlaybookTests(unittest.TestCase):
         with self.app.app_context():
             with self.assertRaises(sqlite3.IntegrityError):
                 get_db().execute('UPDATE action_history SET changed_by = 0')
-        self.assertEqual(len(self.audit.actions('PLAYBOOK_DELETED')), 1)
+        self.assertEqual(len(self.audit.actions('Playbook deletion')), 1)
 
     def test_validation_and_duplicates(self):
         cases = [{'name': ''}, {'incident_category': 'Spam'}, {'severity': 'Extreme'}, {'description': None},

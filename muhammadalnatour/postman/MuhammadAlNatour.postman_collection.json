@@ -1619,7 +1619,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{s5_url}}/logs/search?related_service=Incident%20Management",
+                "url": "{{s5_url}}/logs/search?related_service=Incident%20Management%20Service",
                 "description": "Service 5 (Sandra Fawaz) holds the audit events my service sent through its service account. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
@@ -1639,7 +1639,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['INCIDENT_CREATED', 'INCIDENT_ASSIGNED', 'INCIDENT_STATUS_CHANGED', 'PERMISSION_DENIED'].forEach(a => pm.expect(seen).to.include(a)); });"
+                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['Incident creation', 'Incident assignment', 'Incident status change', 'Unauthorized access attempts'].forEach(a => pm.expect(seen).to.include(a)); });"
                     ]
                   }
                 }
@@ -2557,7 +2557,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{s5_url}}/logs/search?related_service=Threat%20Intelligence",
+                "url": "{{s5_url}}/logs/search?related_service=Threat%20Intelligence%20Service",
                 "description": "Service 5 (Sandra Fawaz) holds the audit events my service sent through its service account. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
@@ -2577,7 +2577,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['THREAT_CREATED', 'THREAT_UPDATED', 'THREAT_DELETED', 'PERMISSION_DENIED'].forEach(a => pm.expect(seen).to.include(a)); });"
+                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['Threat creation', 'Threat update', 'Threat deletion', 'Unauthorized access attempts'].forEach(a => pm.expect(seen).to.include(a)); });"
                     ]
                   }
                 }
@@ -3938,7 +3938,7 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{s5_url}}/logs/search?related_service=Security%20Playbooks",
+                "url": "{{s5_url}}/logs/search?related_service=Security%20Playbook%20and%20Response%20Automation%20Service",
                 "description": "Service 5 (Sandra Fawaz) holds the audit events my service sent through its service account. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
@@ -3958,7 +3958,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['PLAYBOOK_CREATED', 'ACTION_ADDED', 'ACTION_UPDATED', 'PLAYBOOK_DELETED', 'PERMISSION_DENIED'].forEach(a => pm.expect(seen).to.include(a)); });"
+                      "pm.test('Events delivered to Service 5', () => { const seen = pm.response.json().data.map(l => l.action); ['Playbook creation', 'Response action creation', 'Response action update', 'Playbook deletion', 'Unauthorized access attempts'].forEach(a => pm.expect(seen).to.include(a)); });"
                     ]
                   }
                 }

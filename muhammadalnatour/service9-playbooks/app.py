@@ -23,7 +23,7 @@ def create_app(config=None):
     app.config.update(config or {})
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
-    configure(app, 'Security Playbooks', get_db)
+    configure(app, 'Security Playbook and Response Automation Service', get_db)
     playbooks, actions = PlaybookRepository(), ActionRepository()
 
     @app.cli.command('init-db')
@@ -53,7 +53,7 @@ def create_app(config=None):
     @roles_allowed('admin')
     def create_playbook():
         playbook = playbooks.create(request.get_json(), g.user['id'])
-        log_event('PLAYBOOK_CREATED', f"Playbook {playbook['id']} '{playbook['name']}' created", 'Information',
+        log_event('Playbook creation', f"Playbook {playbook['id']} '{playbook['name']}' created", 'Information',
                   g.user['id'])
         response = jsonify(status='success', message='Playbook created', data=playbook)
         response.headers['Location'] = f"{PREFIX}/playbooks/{playbook['id']}"
@@ -76,7 +76,7 @@ def create_app(config=None):
     @roles_allowed('admin')
     def delete_playbook(playbook_id):
         playbook = playbooks.delete(playbook_id)
-        log_event('PLAYBOOK_DELETED', f"Playbook {playbook_id} '{playbook['name']}' deleted", 'Warning', g.user['id'])
+        log_event('Playbook deletion', f"Playbook {playbook_id} '{playbook['name']}' deleted", 'Warning', g.user['id'])
         return jsonify(status='success', message='Playbook deleted', deleted_id=playbook_id)
 
     @app.post(PREFIX + '/playbooks/<int:playbook_id>/actions')
@@ -84,7 +84,7 @@ def create_app(config=None):
     def add_action(playbook_id):
         playbooks.get(playbook_id)
         action = actions.add(playbook_id, request.get_json(), g.user)
-        log_event('ACTION_ADDED', f"Step {action['step_number']} added to playbook {playbook_id}", 'Information',
+        log_event('Response action creation', f"Step {action['step_number']} added to playbook {playbook_id}", 'Information',
                   g.user['id'])
         return jsonify(status='success', message='Response action added', data=action), 201
 
@@ -95,9 +95,9 @@ def create_app(config=None):
             action, before = actions.update_status(action_id, request.get_json(), g.user)
         except APIError as error:
             if error.code == 403:
-                log_event('PERMISSION_DENIED', f'{request.method} {request.path}', user_id=g.user['id'])
+                log_event('Unauthorized access attempts', f'{request.method} {request.path}', user_id=g.user['id'])
             raise
-        log_event('ACTION_UPDATED', f"Action {action_id}: {before['status']} -> {action['status']}, "
+        log_event('Response action update', f"Action {action_id}: {before['status']} -> {action['status']}, "
                   f"assigned to {action['assigned_user_id']}", 'Information', g.user['id'])
         return jsonify(status='success', message='Response action updated', data=action)
 

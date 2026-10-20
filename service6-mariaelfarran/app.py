@@ -20,7 +20,7 @@ def create_app(config=None):
         LEGACY_SOURCES=set(filter(None,os.environ.get('REPORT_LEGACY_SOURCES','assets,vulnerabilities').split(','))),
         LOCAL_TOKEN=LocalSourceToken(),DATA_SOURCE=HTTPDataSource(),LOGIN_CALL=call,MAX_CONTENT_LENGTH=16384)
     app.config.update(config or {});Path(app.config['DATABASE']).parent.mkdir(parents=True,exist_ok=True)
-    app.teardown_appcontext(close_db);configure(app,'Security Reports',get_db)
+    app.teardown_appcontext(close_db);configure(app,'Security Reports Service',get_db)
     @app.cli.command('init-db')
     def init_command():initialize();click.echo('Reports audit outbox ready; no source data copied or created.')
     @app.errorhandler(APIError)
@@ -45,13 +45,11 @@ def create_app(config=None):
             any(not isinstance(body[k],str) or not body[k].strip() or len(body[k])>1024 for k in body)):
             raise APIError('identifier and password are required; no other fields are accepted')
         status,payload=app.config['LOGIN_CALL']('POST',os.environ.get('IDENTITY_URL','http://127.0.0.1:5001')+'/users/login',body=body)
+        # Service 1 records 'Successful login' / 'Failed login' itself; logging here too would count each login twice.
         if status==200:
-            try:user_id=payload['data']['user']['user_id']
+            try:payload['data']['user']['user_id']
             except (KeyError,TypeError):raise APIError('Invalid identity login response',502) from None
-            log_event('LOGIN_SUCCESS','Report client authenticated through Service 1','Information',user_id)
             return jsonify(payload),200
-        if status in (401,403):
-            log_event('LOGIN_FAILED','Report client login rejected by Service 1','Warning')
         return jsonify(status='error',message='Identity login failed'),status if status in (400,401,403) else 502
     @app.get(PREFIX+'/reports/<kind>')
     @roles_allowed('admin','auditor')
@@ -63,7 +61,7 @@ def create_app(config=None):
             raise APIError('Unsupported or repeated query parameter')
         limit=integer('recent_limit',5,50) if 'recent_limit' in allowed else 5
         top=integer('top_actions',5,20) if kind=='activity' else 5
-        log_event('REPORT_REQUESTED',f'GET {request.path}','Information',g.user['id'])
+        log_event('Report generation',f'GET {request.path}','Information',g.user['id'])
         service=ReportService(app.config['DATA_SOURCE'])
         if kind=='activity':data=service.activity(limit,top)
         elif kind in ('summary','threats'):data=getattr(service,kind)(limit)

@@ -79,8 +79,8 @@ with TemporaryDirectory(prefix='service6-integration-') as temp:
   _,activity=http('GET',urls['reports']+'/mariaelfarran/reports/activity',values['s6_token_admin'])
   db=sqlite3.connect(state/'identity.db');counts=dict(db.execute('SELECT action,count(*) FROM logs GROUP BY action'));total=db.execute('SELECT count(*) FROM logs').fetchone()[0]
   assert activity['data']['total_activities']==total
-  assert activity['data']['login_attempts']==counts.get('LOGIN_SUCCESS',0)+counts.get('LOGIN_FAILED',0)
-  assert activity['data']['failed_login_attempts']==counts.get('LOGIN_FAILED',0)==1
+  assert activity['data']['login_attempts']==counts.get('Successful login',0)+counts.get('Failed login',0)
+  assert activity['data']['failed_login_attempts']==counts.get('Failed login',0)==1
   db.close()
   _,summary=http('GET',urls['reports']+'/mariaelfarran/reports/summary',values['s6_token_admin'])
   assert {k:summary['data'][k] for k in ('users','assets','incidents','threats','vulnerabilities','open_incidents','critical_threats')}=={'users':6,'assets':1,'incidents':4,'threats':4,'vulnerabilities':2,'open_incidents':4,'critical_threats':1}

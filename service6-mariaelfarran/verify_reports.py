@@ -26,8 +26,8 @@ def main():
         if kind=='vulnerabilities':assert data['critical_vulnerabilities']==sum(r['severity_level']=='Critical' for r in rows)
         if kind=='activity':
             counts=Counter(r['action'] for r in rows)
-            assert data['login_attempts']==counts['LOGIN_SUCCESS']+counts['LOGIN_FAILED']
-            assert data['failed_login_attempts']==counts['LOGIN_FAILED']
+            assert data['login_attempts']==counts['Successful login']+counts['Failed login']
+            assert data['failed_login_attempts']==counts['Failed login']
             expected=sorted(counts.items(),key=lambda pair:(-pair[1],pair[0]))[:5]
             assert data['most_performed_actions']==[{'action':k,'count':v} for k,v in expected]
         print(f'PASS {kind}: {len(rows)} source records; totals and groupings match.')

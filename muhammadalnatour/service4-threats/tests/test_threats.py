@@ -45,8 +45,8 @@ class ThreatTests(unittest.TestCase):
         self.assertEqual(response.json['data']['threat_value'], '185.220.101.4')
         self.assertEqual(self.call('DELETE', f'/threats/{threat_id}').status_code, 200)
         self.assertEqual(self.call('GET', f'/threats/{threat_id}').status_code, 404)
-        actions = [event['action'] for event in self.audit.events if event['action'].startswith('THREAT_')]
-        self.assertEqual(actions, ['THREAT_CREATED', 'THREAT_UPDATED', 'THREAT_DELETED'])
+        actions = [event['action'] for event in self.audit.events if event['action'].startswith('Threat ')]
+        self.assertEqual(actions, ['Threat creation', 'Threat update', 'Threat deletion'])
         self.assertTrue(all(event['user_id'] == 1 for event in self.audit.events))
 
     def test_type_specific_validation_and_normalisation(self):
