@@ -1,86 +1,59 @@
-# Sprint 1: Services 1, 5 and 8
+# Security Incident Response Backend (EECE 435L Sprint 1)
 
-Author: Sandra Fawaz
+Team: Muhammad Al Natour, Sandra Fawaz, Maria El Farran. Nine independent Flask + SQLite services that
+talk to each other only over REST.
 
-Three separate Flask processes share one SQLite database:
+| Service | Folder | Port | Owner |
+|---|---|---|---|
+| 1 Users and Identity (login, JWT) | `services/service1` | 5001 | Sandra Fawaz |
+| 2 Asset Management | `services/service2` | 5002 | Maria El Farran |
+| 3 Incident Management | `services/service3` | 5003 | Muhammad Al Natour |
+| 4 Threat Intelligence | `services/service4` | 5004 | Muhammad Al Natour |
+| 5 Security Audit Logging | `services/service5` | 5005 | Sandra Fawaz |
+| 6 Security Reports | `services/service6` | 5006 | Maria El Farran |
+| 7 Vulnerability Management | `services/service7` | 5007 | Maria El Farran |
+| 8 Notifications and Alerts | `services/service8` | 5008 | Sandra Fawaz |
+| 9 Security Playbooks | `services/service9` | 5009 | Muhammad Al Natour |
 
-| Service | Purpose | Base URL |
-| --- | --- | --- |
-| 1 | Users, login and identity management | `http://127.0.0.1:5001` |
-| 5 | Security audit logs | `http://127.0.0.1:5005` |
-| 8 | Notifications and alerts | `http://127.0.0.1:5008` |
+`services/shared` holds the team's clients for Services 1, 2, 5, 8 and 9 (Muhammad Al Natour), used by
+Services 2, 3, 4, 7 and 9. `postman/` holds every Postman collection.
 
-## 1. Install and initialize
+## Run everything
 
-Run all commands from the repository root, which contains `service1`, `service5`, `service8` and `requirements.txt`.
-
-```powershell
-# Create the virtual environment only if it does not already exist.
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-
-$env:DATABASE_PATH = Join-Path (Get-Location).Path 'database.db'
-python -m service1.database
-python -m service5.database
-python -m service8.database
+.venv/Scripts/python -m pip install -r requirements.txt     # macOS/Linux: .venv/bin/python
+.venv/Scripts/python run_all.py
 ```
 
-These commands create missing `users`, `logs` and `notifications` tables without changing existing rows. **Starting an app does not create its tables.** Plain table creation does not seed accounts.
+On Windows you can instead run `powershell -ExecutionPolicy Bypass -File run_all.ps1` (creates `.venv`
+on first use; `-Stop` stops the servers).
 
-## 2. Configure each terminal
+`run_all.py` asks for one password (12+ characters). It seeds the Service 1 test accounts
+(`seed_admin`, `seed_analyst`, `seed_employee`, `seed_auditor`, ...), registers the service account
+`svc_muhammadalnatour` that the services use to call each other, creates every database, and starts all
+nine services. Logs go to `instance/logs/`; Ctrl+C stops everything. The shared `database.db`
+(Services 1, 5, 8) is at the repository root.
 
-Open three PowerShell terminals in the repository root. Run this block in **each terminal before starting its service**:
+Log in with `POST http://127.0.0.1:5001/users/login` (`identifier`, `password`) and send `data.token` as
+`Authorization: Bearer <token>` to any service. In Postman, set `demo_password` (and `team_password` for
+Service 6) to the same password.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-$env:DATABASE_PATH = Join-Path (Get-Location).Path 'database.db'
-$env:JWT_SECRET = [System.Net.NetworkCredential]::new('', (Read-Host 'Shared JWT secret' -AsSecureString)).Password
-$env:AUDIT_ADMIN_USERNAME = 'sandra_admin'
-```
+## How the services work together
 
-- Use the **same secret and database file** for all services. Keep your existing secret when restarting; changing it invalidates existing tokens.
-- Without `DATABASE_PATH`, the default is repository-root `database.db`. Relative paths resolve from that root. SQLite connections have a five-second timeout.
-- Services 1 and 8 require `AUDIT_ADMIN_USERNAME` to name an existing **Active Security Administrator**, such as `sandra_admin`. Service 5 does not use this variable.
-- Set variables again in new terminals. `config.example.env` is **not loaded automatically**.
+- Every service verifies the Service 1 JWT and asks Service 1 whether the account is still Active.
+- Audit events from every service go to Service 5 (`POST /logs`), through a local outbox if Service 5 is down.
+- Service 3 checks affected assets in Service 2, notifies the assigned analyst through Service 8, and shows
+  matching playbooks from Service 9.
+- Services 4 and 7 send Threat / Vulnerability Alerts for High and Critical records through Service 8.
+- Service 7 checks assets in Service 2; Service 6 builds its reports from Services 1, 2, 3, 4, 5 and 7.
 
-### Fresh database: test accounts
+## Tests
 
-If no administrator exists, run the opt-in test-account command after choosing the database path:
+From each of `services/service2`, `service3`, `service4`, `service6`, `service7`, `service9`:
+`python -m unittest discover -s tests`. Shared clients, from `services/`:
+`python -m unittest discover -s shared/tests -t .`. End-to-end (starts Services 1-7 on temporary
+databases and replays the Service 6 collection): `python services/service6/tests/integration_local.py`.
 
-```powershell
-$env:SEED_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Test-account password (12+ characters)' -AsSecureString)).Password
-python -m service1.database --seed-test-users
-Remove-Item Env:SEED_PASSWORD
-```
-
-It creates six test accounts, including Active administrator `seed_admin`, and skips existing usernames or emails. Set `$env:AUDIT_ADMIN_USERNAME = 'seed_admin'` in the Service 1 and 8 terminals for this setup. Seeding never runs automatically or changes existing accounts.
-
-## 3. Start the services
-
-After configuring each terminal, run one command per terminal, in this order:
-
-```powershell
-# Terminal 1: start audit logging first.
-python -m service5.app
-```
-
-```powershell
-# Terminal 2: users and login.
-python -m service1.app
-```
-
-```powershell
-# Terminal 3: notifications.
-python -m service8.app
-```
-
-Keep all three running; **Ctrl+C** stops a service. Services 5 and 8 use `import service1.auth as auth`. Run from the repository root with `python -m`; no `sys.path` changes are needed.
-
-## 4. Use Postman
-
-Send `POST http://127.0.0.1:5001/users/login` with JSON fields `identifier` (username or email) and `password`, and `Content-Type: application/json`.
-
-Copy `data.token` into Postman's **Authorization > Bearer Token** for protected requests. Tokens expire after one hour. Each service enforces current account status, roles and ownership.
-
-Route families are `/users`, `/logs` and `/notifications`, respectively. Notifications are created through the API; there are no automatic notification triggers.
+Existing databases from before the restructure (old Service 2 `users`/`logs` tables, old action names) should
+be deleted so the services start clean.

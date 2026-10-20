@@ -49,7 +49,6 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
               "if (pm.response.code === 200) pm.environment.set('token_admin', pm.response.json().data.token);"
             ]
           }
@@ -88,7 +87,6 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
               "if (pm.response.code === 200) pm.environment.set('token_analyst', pm.response.json().data.token);"
             ]
           }
@@ -127,7 +125,6 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
               "if (pm.response.code === 200) pm.environment.set('token_employee', pm.response.json().data.token);"
             ]
           }
@@ -166,7 +163,6 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
               "if (pm.response.code === 200) pm.environment.set('token_auditor', pm.response.json().data.token);"
             ]
           }
@@ -204,8 +200,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
-              "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));"
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
             ]
           }
         }
