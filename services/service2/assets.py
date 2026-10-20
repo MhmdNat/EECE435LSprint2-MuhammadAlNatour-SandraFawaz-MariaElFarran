@@ -2,7 +2,10 @@
 from dataclasses import dataclass
 from ipaddress import ip_address
 import json
+from flask import current_app
+from auth import RELATED_SERVICE  # noqa: F401  (also puts services/ on sys.path)
 from database import get_db
+from shared.errors import APIError
 
 TYPES = ('Server', 'Workstation', 'Database', 'Application', 'Network Device', 'Cloud Resource')
 LEVELS = ('Low', 'Medium', 'High', 'Critical')
@@ -10,12 +13,6 @@ STATUSES = ('Active', 'Inactive', 'Under Maintenance')
 FIELDS = ('asset_name', 'asset_type', 'ip_address', 'operating_system', 'department',
           'owner_id', 'location', 'criticality_level', 'status')
 REQUIRED = ('asset_name', 'asset_type', 'ip_address', 'department', 'owner_id', 'criticality_level')
-
-
-class APIError(Exception):
-    def __init__(self, message, code=400):
-        super().__init__(message)
-        self.code = code
 
 
 @dataclass(frozen=True)
@@ -38,8 +35,9 @@ class AssetInput:
             if key == 'owner_id':
                 if type(value) is not int or value < 1:
                     raise APIError('owner_id must be a positive integer')
-                if not get_db().execute('SELECT id FROM users WHERE id = ?', (value,)).fetchone():
-                    raise APIError('Owner does not exist')
+                # Owners are Service 1 users, checked through Service 1's API.
+                if current_app.config['IDENTITY'].get_user(value) is None:
+                    raise APIError('Owner does not exist in Service 1')
             elif key in ('operating_system', 'location') and value is None:
                 continue
             else:

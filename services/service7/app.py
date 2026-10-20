@@ -2,15 +2,15 @@ from pathlib import Path
 import os,sqlite3,click
 from flask import Flask,g,jsonify,request
 from werkzeug.exceptions import HTTPException
+from auth import RELATED_SERVICE,configure,log_event,roles_allowed
 from vulnerabilities import APIError,AssetClient,VulnerabilityInput,VulnerabilityRepository
 from database import close_db,initialize,get_db
-from auth import log_event,login,roles_allowed
 PREFIX='/mariaelfarran'
 
 def create_app(config=None):
     app=Flask(__name__,static_folder=None)
     app.config.update(DATABASE=os.environ.get('SECURITY_DATABASE',str(Path(__file__).resolve().parent.parent/'service2/instance/assets.sqlite3')),ASSET_BASE_URL=os.environ.get('ASSET_BASE_URL','http://127.0.0.1:5002'),ASSET_CLIENT=AssetClient(),MAX_CONTENT_LENGTH=16384)
-    app.config.update(config or {});app.teardown_appcontext(close_db);repo=VulnerabilityRepository()
+    app.config.update(config or {});app.teardown_appcontext(close_db);configure(app,RELATED_SERVICE,get_db);repo=VulnerabilityRepository()
     @app.cli.command('init-db')
     def init_command():
         initialize();click.echo('Service 7 tables ready; existing Service 2 records preserved.')
@@ -26,8 +26,6 @@ def create_app(config=None):
     @app.errorhandler(Exception)
     def unexpected(e):
         app.logger.exception('Unexpected error');return jsonify(status='error',message='Internal server error'),500
-    @app.post(PREFIX+'/dev/login')
-    def local_login(): return jsonify(status='success',data=login(request.get_json()))
     @app.post(PREFIX+'/vulnerabilities')
     @roles_allowed('admin')
     def create():

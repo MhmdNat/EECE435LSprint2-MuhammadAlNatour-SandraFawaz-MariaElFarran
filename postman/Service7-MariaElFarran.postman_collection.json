@@ -8,6 +8,11 @@
     {
       "key": "service7_url",
       "value": "http://127.0.0.1:5007"
+    },
+    {
+      "key": "identity_url",
+      "value": "http://127.0.0.1:5001",
+      "type": "string"
     }
   ],
   "item": [
@@ -21,14 +26,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{service7_url}}/mariaelfarran/dev/login",
-        "description": "Reuses the existing Service 2 account. Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -43,7 +48,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
-              "if(pm.response.code===200) pm.environment.set('s7_token_admin',pm.response.json().data.access_token);"
+              "if(pm.response.code===200) pm.environment.set('s7_token_admin',pm.response.json().data.token);"
             ]
           }
         }
@@ -59,14 +64,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{service7_url}}/mariaelfarran/dev/login",
-        "description": "Reuses the existing Service 2 account. Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -81,7 +86,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
-              "if(pm.response.code===200) pm.environment.set('s7_token_analyst',pm.response.json().data.access_token);"
+              "if(pm.response.code===200) pm.environment.set('s7_token_analyst',pm.response.json().data.token);"
             ]
           }
         }
@@ -97,14 +102,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{service7_url}}/mariaelfarran/dev/login",
-        "description": "Reuses the existing Service 2 account. Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -119,7 +124,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
-              "if(pm.response.code===200) pm.environment.set('s7_token_employee',pm.response.json().data.access_token);"
+              "if(pm.response.code===200) pm.environment.set('s7_token_employee',pm.response.json().data.token);"
             ]
           }
         }
@@ -135,14 +140,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{service7_url}}/mariaelfarran/dev/login",
-        "description": "Reuses the existing Service 2 account. Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -157,7 +162,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
-              "if(pm.response.code===200) pm.environment.set('s7_token_auditor',pm.response.json().data.access_token);"
+              "if(pm.response.code===200) pm.environment.set('s7_token_auditor',pm.response.json().data.token);"
             ]
           }
         }
@@ -173,14 +178,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{service7_url}}/mariaelfarran/dev/login",
+        "url": "{{identity_url}}/users/login",
         "description": " Expected HTTP 401. Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"deliberately-wrong\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"deliberately-wrong\"\n}",
           "options": {
             "raw": {
               "language": "json"

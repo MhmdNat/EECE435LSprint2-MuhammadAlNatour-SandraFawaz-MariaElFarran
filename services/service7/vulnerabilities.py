@@ -7,17 +7,14 @@ import re
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from flask import current_app, request
+from auth import RELATED_SERVICE  # noqa: F401  (also puts services/ on sys.path)
 from database import get_db
+from shared.errors import APIError
 
 LEVELS=('Low','Medium','High','Critical')
 STATES=('Open','Under Investigation','In Progress','Resolved','Closed')
 CREATE_FIELDS=('title','description','cve_identifier','cvss_score','severity_level','affected_asset_id','discovery_source')
 UPDATE_FIELDS=('description','severity_level','status','cvss_score','resolution_date')
-
-class APIError(Exception):
-    def __init__(self,message,code=400):
-        super().__init__(message)
-        self.code=code
 
 class AssetClient:
     def verify(self,asset_id):

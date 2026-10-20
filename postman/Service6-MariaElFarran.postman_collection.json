@@ -241,44 +241,6 @@
           ]
         },
         {
-          "name": "06 Local asset source login",
-          "request": {
-            "method": "POST",
-            "url": "{{assets_url}}/mariaelfarran/dev/login",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Temporary source bridge for the existing Services 2/7. Separate from Service 1 identity. Expected HTTP 200. Maria El Farran.",
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
-                  "if(pm.response.code===200) { const j=pm.response.json(); pm.environment.set('s6_local_token',j.data.access_token); pm.environment.set('s6_local_user_id',j.data.user.id); }"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "07 Create critical lab asset",
           "request": {
             "method": "POST",
@@ -295,14 +257,14 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"asset_name\": \"Reports Lab Server {{s6_run_id}}\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"203.0.113.10\",\n  \"department\": \"Security Lab\",\n  \"owner_id\": {{s6_local_user_id}},\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\",\n  \"location\": \"Local test environment\"\n}",
+              "raw": "{\n  \"asset_name\": \"Reports Lab Server {{s6_run_id}}\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"203.0.113.10\",\n  \"department\": \"Security Lab\",\n  \"owner_id\": {{s6_user_admin}},\n  \"criticality_level\": \"Critical\",\n  \"status\": \"Active\",\n  \"location\": \"Local test environment\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -692,7 +654,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
@@ -737,7 +699,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
@@ -782,7 +744,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
@@ -826,7 +788,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
@@ -870,7 +832,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
@@ -944,7 +906,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]
@@ -1034,7 +996,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{s6_local_token}}",
+                  "value": "{{s6_token_admin}}",
                   "type": "string"
                 }
               ]

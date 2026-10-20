@@ -9,6 +9,11 @@
       "key": "base_url",
       "value": "http://127.0.0.1:5002",
       "type": "string"
+    },
+    {
+      "key": "identity_url",
+      "value": "http://127.0.0.1:5001",
+      "type": "string"
     }
   ],
   "item": [
@@ -22,14 +27,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/mariaelfarran/dev/login",
-        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -45,7 +50,7 @@
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-              "if (pm.response.code === 200) pm.environment.set('token_admin', pm.response.json().data.access_token);"
+              "if (pm.response.code === 200) pm.environment.set('token_admin', pm.response.json().data.token);"
             ]
           }
         }
@@ -61,14 +66,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/mariaelfarran/dev/login",
-        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"demo_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -84,7 +89,7 @@
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-              "if (pm.response.code === 200) pm.environment.set('token_analyst', pm.response.json().data.access_token);"
+              "if (pm.response.code === 200) pm.environment.set('token_analyst', pm.response.json().data.token);"
             ]
           }
         }
@@ -100,14 +105,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/mariaelfarran/dev/login",
-        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"demo_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -123,7 +128,7 @@
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-              "if (pm.response.code === 200) pm.environment.set('token_employee', pm.response.json().data.access_token);"
+              "if (pm.response.code === 200) pm.environment.set('token_employee', pm.response.json().data.token);"
             ]
           }
         }
@@ -139,14 +144,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/mariaelfarran/dev/login",
-        "description": "Local development identity adapter. Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Set demo_password in a local Postman environment; token is saved automatically. Expected HTTP status: 200. Developed by Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"demo_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -162,7 +167,7 @@
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-              "if (pm.response.code === 200) pm.environment.set('token_auditor', pm.response.json().data.access_token);"
+              "if (pm.response.code === 200) pm.environment.set('token_auditor', pm.response.json().data.token);"
             ]
           }
         }
@@ -178,14 +183,14 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/mariaelfarran/dev/login",
+        "url": "{{identity_url}}/users/login",
         "description": "Demonstrates rejected authentication. Expected HTTP status: 401. Developed by Maria El Farran.",
         "auth": {
           "type": "noauth"
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"deliberately-incorrect-password\"\n}",
+          "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"deliberately-incorrect-password\"\n}",
           "options": {
             "raw": {
               "language": "json"

@@ -1,4 +1,4 @@
-"""Reuse the local Service 2 database, preserving actual users/assets/logs."""
+"""Service 7 shares Service 2's database file (assets + vulnerabilities, one asset foreign key)."""
 from pathlib import Path
 import sqlite3
 from flask import current_app, g

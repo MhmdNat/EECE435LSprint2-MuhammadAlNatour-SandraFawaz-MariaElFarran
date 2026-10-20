@@ -85,8 +85,6 @@ def initialize(env):
     run(SERVICES, '-m', 'service8.database')
     for name in ('service2', 'service7', 'service3', 'service4', 'service9', 'service6'):
         run(SERVICES / name, '-m', 'flask', '--app', 'app', 'init-db')
-    # Service 2 still validates asset owners against its local users table.
-    run(SERVICES / 'service2', '-m', 'flask', '--app', 'app', 'seed-demo-users', '--password', env['SEED_PASSWORD'])
 
 
 def start(spec, env, logs):

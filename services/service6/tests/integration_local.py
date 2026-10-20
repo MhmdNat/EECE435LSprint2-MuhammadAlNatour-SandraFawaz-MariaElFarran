@@ -28,19 +28,18 @@ def http(method,url,token=None,body=None):
  try:r=urlopen(req,timeout=20)
  except HTTPError as e:r=e
  with r:return r.status,json.loads(r.read() or b'{}')
-with TemporaryDirectory(prefix='service6-integration-') as temp:
+with TemporaryDirectory(prefix="service6-integration-",ignore_cleanup_errors=True) as temp:
  state=Path(temp);ports={n:free_port() for n in ('identity','assets','incidents','threats','audit','reports','vulnerabilities')}
  urls={n:'http://127.0.0.1:'+str(p) for n,p in ports.items()};team_password=secrets.token_urlsafe(24);local_password=secrets.token_urlsafe(24)
  env=os.environ.copy();env.update(JWT_SECRET=secrets.token_urlsafe(48),SEED_PASSWORD=team_password,AUDIT_ADMIN_USERNAME='seed_admin',SERVICE_USERNAME='seed_admin',SERVICE_PASSWORD=team_password,
-  DATABASE_PATH=str(state/'identity.db'),ASSET_DATABASE=str(state/'legacy.db'),SECURITY_DATABASE=str(state/'legacy.db'),INCIDENT_DATABASE=str(state/'incidents.db'),THREAT_DATABASE=str(state/'threats.db'),REPORT_DATABASE=str(state/'reports.db'),
-  IDENTITY_URL=urls['identity'],AUDIT_URL=urls['audit'],ASSET_BASE_URL=urls['assets'],LOCAL_LOGIN_URL=urls['assets']+'/mariaelfarran/dev/login',LOCAL_SOURCE_USERNAME='maria_admin',LOCAL_SOURCE_PASSWORD=local_password)
+  DATABASE_PATH=str(state/'identity.db'),ASSET_DATABASE=str(state/'assets.db'),SECURITY_DATABASE=str(state/'assets.db'),INCIDENT_DATABASE=str(state/'incidents.db'),THREAT_DATABASE=str(state/'threats.db'),REPORT_DATABASE=str(state/'reports.db'),
+  IDENTITY_URL=urls['identity'],AUDIT_URL=urls['audit'],ASSET_BASE_URL=urls['assets'],ASSET_URL=urls['assets']+'/mariaelfarran')
  for name,path in [('users',urls['identity']+'/users'),('assets',urls['assets']+'/mariaelfarran/assets'),('incidents',urls['incidents']+'/muhammadalnatour/incidents'),('threats',urls['threats']+'/muhammadalnatour/threats'),('activity',urls['audit']+'/logs'),('vulnerabilities',urls['vulnerabilities']+'/mariaelfarran/vulnerabilities')]:env['REPORT_'+name.upper()+'_URL']=path
- legacy=sqlite3.connect(state/'legacy.db');legacy.executescript((S2/'schema.sql').read_text());legacy.execute('INSERT INTO users(id,full_name,username,password_hash,role) VALUES(1,?,?,?,?)',('Local integration test','maria_admin',generate_password_hash(local_password),'admin'));legacy.commit();legacy.close()
  def command(cwd,*args):
   r=subprocess.run([sys.executable,*args],cwd=cwd,env=env,capture_output=True,text=True)
   if r.returncode:raise RuntimeError('Initialization failed in '+str(cwd)+': '+r.stderr[-2000:])
  command(SERVICES,'-m','service1.database','--seed-test-users');command(SERVICES,'-m','service5.database')
- for path in (SERVICES/'service3',SERVICES/'service4',S7,S6):command(path,'-m','flask','--app','app','init-db')
+ for path in (S2,SERVICES/'service3',SERVICES/'service4',S7,S6):command(path,'-m','flask','--app','app','init-db')
  specs=[('identity',SERVICES,'service1.app'),('audit',SERVICES,'service5.app'),('incidents',SERVICES/'service3','app'),('threats',SERVICES/'service4','app'),('assets',S2,'app'),('vulnerabilities',S7,'app'),('reports',S6,'app')];processes=[];logs=[]
  try:
   for name,cwd,module in specs:
@@ -85,7 +84,7 @@ with TemporaryDirectory(prefix='service6-integration-') as temp:
   db.close()
   _,summary=http('GET',urls['reports']+'/mariaelfarran/reports/summary',values['s6_token_admin'])
   assert {k:summary['data'][k] for k in ('users','assets','incidents','threats','vulnerabilities','open_incidents','critical_threats')}=={'users':6,'assets':1,'incidents':4,'threats':4,'vulnerabilities':2,'open_incidents':4,'critical_threats':1}
-  for name,file,table in [('assets','legacy.db','assets'),('incidents','incidents.db','incidents'),('threats','threats.db','threats'),('vulnerabilities','legacy.db','vulnerabilities')]:
+  for name,file,table in [('assets','assets.db','assets'),('incidents','incidents.db','incidents'),('threats','threats.db','threats'),('vulnerabilities','assets.db','vulnerabilities')]:
    db=sqlite3.connect(state/file);actual=db.execute('SELECT count(*) FROM '+table).fetchone()[0];db.close();assert summary['data'][name]==actual
   print(f'PASS: {count} collection requests matched expected HTTP status codes against seven running Flask services.')
   print('PASS: report groupings, activity login counts, audit delivery and source SQL totals match.')
