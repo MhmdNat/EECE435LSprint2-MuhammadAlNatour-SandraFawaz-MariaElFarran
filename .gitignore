@@ -1,5 +1,14 @@
+# Local databases, virtual environments and secrets
 database.db
+*.sqlite3
+instance/
 .venv/
 __pycache__/
+*.pyc
 .env
+.DS_Store
+postman/*environment*.json
+!postman/Service1_Environment.json
+!postman/Service5_Local.postman_environment.json
+!postman/Service8_Local.postman_environment.json
 Final Project Fall 2026-2027-Sprint 1.docx
