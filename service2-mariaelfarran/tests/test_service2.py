@@ -1,9 +1,14 @@
 """Functional checks. These are developer tests, not student screenshot evidence."""
 from pathlib import Path
+from contextlib import closing
+import os
+import secrets
 import sqlite3
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
+import jwt
 from app import PREFIX, create_app
 from auth import digest, seed_demo_users
 from database import get_db, initialize
@@ -13,20 +18,186 @@ ASSET = dict(asset_name='Finance Server', asset_type='Server', ip_address='192.1
              department='Finance', owner_id=1, criticality_level='Critical', status='Active')
 
 
-class Service2Tests(unittest.TestCase):
+ROLE_NAMES = {
+    'admin': 'Security Administrator',
+    'analyst': 'Security Analyst',
+    'employee': 'Regular Employee/User',
+    'auditor': 'Auditor',
+}
+
+
+class JWTChecks:
+    def prepare_identity(self, directory):
+        self.identity_path = Path(directory) / 'identity.db'
+        self.jwt_secret = secrets.token_hex(32)
+        self.identity_ids = {role: number for number, role in enumerate(ROLE_NAMES, 101)}
+        with closing(sqlite3.connect(self.identity_path)) as db:
+            db.execute('CREATE TABLE users(user_id INTEGER PRIMARY KEY, full_name TEXT, '
+                       'username TEXT, role TEXT, account_status TEXT)')
+            db.executemany('INSERT INTO users VALUES(?,?,?,?,?)', [
+                (number, 'Identity ' + role, 'identity_' + role, ROLE_NAMES[role], 'Active')
+                for role, number in self.identity_ids.items()])
+            db.commit()
+        environment = patch.dict(os.environ, {
+            'DATABASE_PATH': str(self.identity_path), 'JWT_SECRET': self.jwt_secret})
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.tokens = {role: self.make_token(role) for role in ROLE_NAMES}
+
+    def claims(self, role='admin'):
+        now = int(time.time())
+        return {'sub': str(self.identity_ids[role]), 'username': 'identity_' + role,
+                'role': ROLE_NAMES[role], 'iat': now - 1, 'exp': now + 3600}
+
+    def make_token(self, identity_role='admin', **changes):
+        return jwt.encode({**self.claims(identity_role), **changes}, self.jwt_secret, algorithm='HS256')
+
+    def update_identity(self, sql, parameters=()):
+        with closing(sqlite3.connect(self.identity_path)) as db:
+            db.execute(sql, parameters)
+            db.commit()
+
+    def assert_error(self, response, code, message):
+        self.assertEqual(response.status_code, code)
+        self.assertEqual(response.json, {'status': 'error', 'message': message})
+
+    def test_jwt_rejections_and_error_json(self):
+        tokens = [
+            'not-a-jwt',
+            self.make_token(exp=int(time.time()) - 1),
+            jwt.encode(self.claims(), secrets.token_hex(32), algorithm='HS256'),
+            jwt.encode(self.claims(), self.jwt_secret, algorithm='HS384'),
+            jwt.encode(self.claims(), '', algorithm='none'),
+            self.make_token(iat=int(time.time()) + 3600),
+            self.make_token(sub='999999'),
+            self.make_token(username='different_identity'),
+        ]
+        for claim in ('sub', 'username', 'role', 'iat', 'exp'):
+            claims = self.claims()
+            del claims[claim]
+            tokens.append(jwt.encode(claims, self.jwt_secret, algorithm='HS256'))
+        invalid_types = {
+            'sub': [101, True, None, [], '', '0', '-1', '1.0', '\u0661', '9' * 20,
+                    '9223372036854775808'],
+            'username': [None, 1, []],
+            'role': [None, 1, [], {}, 'admin'],
+            'iat': [None, True, str(int(time.time()) - 1), float(int(time.time()) - 1)],
+            'exp': [None, True, str(int(time.time()) + 3600), float(int(time.time()) + 3600)],
+        }
+        for claim, values in invalid_types.items():
+            for value in values:
+                tokens.append(self.make_token(**{claim: value}))
+        headers = ['', 'Bearer', 'Basic invalid', 'Bearer invalid extra']
+        headers.extend('Bearer ' + token for token in tokens)
+        for number, header in enumerate(headers):
+            with self.subTest(case=number):
+                response = self.client.get(self.protected_url, headers={'Authorization': header})
+                self.assert_error(response, 401, 'A valid Bearer token is required')
+                with self.app.app_context():
+                    row = get_db().execute('SELECT action,user_id FROM logs ORDER BY id DESC LIMIT 1').fetchone()
+                    self.assertEqual(tuple(row), ('AUTHENTICATION_DENIED', None))
+
+    def test_current_identity_role_username_and_existence(self):
+        self.update_identity('UPDATE users SET role=? WHERE user_id=?',
+                             ('Regular Employee/User', self.identity_ids['admin']))
+        self.assert_error(self.call('GET'), 403,
+                          'User does not have permission to perform this operation')
+        with self.app.app_context():
+            row = get_db().execute('SELECT action,user_id FROM logs ORDER BY id DESC LIMIT 1').fetchone()
+            self.assertEqual(tuple(row), ('PERMISSION_DENIED', self.identity_ids['admin']))
+        self.update_identity('UPDATE users SET role=? WHERE user_id=?',
+                             ('Security Administrator', self.identity_ids['employee']))
+        self.assertEqual(self.call('GET', role='employee').status_code, 200)
+        self.update_identity('UPDATE users SET username=? WHERE user_id=?',
+                             ('renamed_identity', self.identity_ids['employee']))
+        self.assert_error(self.call('GET', role='employee'), 401, 'A valid Bearer token is required')
+        self.update_identity('DELETE FROM users WHERE user_id=?', (self.identity_ids['admin'],))
+        self.assert_error(self.call('GET'), 401, 'A valid Bearer token is required')
+
+    def test_inactive_and_suspended_service1_accounts(self):
+        for status in ('Inactive', 'Suspended'):
+            self.update_identity('UPDATE users SET account_status=? WHERE user_id=?',
+                                 (status, self.identity_ids['admin']))
+            self.assert_error(self.call('GET'), 403, 'Account is inactive or suspended')
+            with self.app.app_context():
+                row = get_db().execute('SELECT action,user_id FROM logs ORDER BY id DESC LIMIT 1').fetchone()
+                self.assertEqual(tuple(row), ('AUTHENTICATION_DENIED', self.identity_ids['admin']))
+
+    def test_local_id_collision_does_not_grant_permissions(self):
+        self.update_identity('UPDATE users SET user_id=?,role=? WHERE user_id=?',
+                             (1, 'Regular Employee/User', self.identity_ids['admin']))
+        self.tokens['admin'] = self.make_token(sub='1')
+        self.assert_error(self.call('GET'), 403,
+                          'User does not have permission to perform this operation')
+
+    def test_identity_connection_is_read_only_and_closed(self):
+        original_connect = sqlite3.connect
+        identity_connections = []
+        def connect(*args, **kwargs):
+            connection = original_connect(*args, **kwargs)
+            if str(args[0]).endswith('?mode=ro'):
+                identity_connections.append(connection)
+                self.assertTrue(kwargs['uri'])
+                self.assertEqual(kwargs['timeout'], 5.0)
+                with self.assertRaises(sqlite3.OperationalError):
+                    connection.execute('UPDATE users SET username=username')
+            return connection
+        before = self.identity_path.read_bytes()
+        with patch('auth.sqlite3.connect', side_effect=connect):
+            self.assertEqual(self.call('GET').status_code, 200)
+        self.assertEqual(len(identity_connections), 1)
+        with self.assertRaises(sqlite3.ProgrammingError):
+            identity_connections[0].execute('SELECT 1')
+        self.assertEqual(self.identity_path.read_bytes(), before)
+
+    def test_identity_configuration_failures(self):
+        with patch.dict(os.environ):
+            os.environ.pop('JWT_SECRET', None)
+            self.assert_error(self.call('GET'), 500, 'Internal server error')
+        with patch.dict(os.environ, {'JWT_SECRET': 'replace-with-a-random-secret-before-running'}):
+            self.assert_error(self.call('GET'), 500, 'Internal server error')
+        missing = self.identity_path.with_name('missing.db')
+        with patch.dict(os.environ, {'DATABASE_PATH': str(missing)}):
+            self.assert_error(self.call('GET'), 503, 'Service 1 identity database is unavailable')
+        self.assertFalse(missing.exists())
+        incompatible = self.identity_path.with_name('incompatible.db')
+        with closing(sqlite3.connect(incompatible)):
+            pass
+        with patch.dict(os.environ, {'DATABASE_PATH': str(incompatible)}):
+            self.assert_error(self.call('GET'), 503, 'Service 1 identity database is unavailable')
+
+    def test_identity_default_and_relative_paths_without_opening_real_database(self):
+        root = Path(__file__).resolve().parents[2]
+        for configured, expected in [(None, root / 'database.db'), ('identity-test.db', root / 'identity-test.db')]:
+            with patch.dict(os.environ):
+                if configured is None:
+                    os.environ.pop('DATABASE_PATH', None)
+                else:
+                    os.environ['DATABASE_PATH'] = configured
+                with patch('auth.sqlite3.connect', side_effect=sqlite3.OperationalError) as connect:
+                    self.assert_error(self.call('GET'), 503, 'Service 1 identity database is unavailable')
+                connect.assert_called_once_with(expected.resolve().as_uri() + '?mode=ro',
+                                                uri=True, timeout=5.0)
+
+    def test_valid_jwt_without_local_actor_or_session(self):
+        with self.app.app_context():
+            self.assertEqual(get_db().execute('SELECT count(*) FROM auth_sessions').fetchone()[0], 0)
+            self.assertIsNone(get_db().execute('SELECT id FROM users WHERE id=?',
+                                              (self.identity_ids['admin'],)).fetchone())
+        self.assertEqual(self.call('GET').status_code, 200)
+        self.create()
+
+
+class Service2Tests(JWTChecks, unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
+        self.prepare_identity(self.directory.name)
+        self.protected_url = PREFIX + '/assets'
         self.app = create_app({'TESTING': True, 'DATABASE': str(Path(self.directory.name) / 'test.db')})
         self.client = self.app.test_client()
         with self.app.app_context():
             initialize()
             seed_demo_users(PASSWORD)
-        self.tokens = {}
-        for role, username in [('admin', 'maria_admin'), ('analyst', 'demo_analyst'),
-                               ('employee', 'demo_employee'), ('auditor', 'demo_auditor')]:
-            response = self.client.post(PREFIX + '/dev/login', json={'username': username, 'password': PASSWORD})
-            self.assertEqual(response.status_code, 200)
-            self.tokens[role] = response.json['data']['access_token']
 
     def tearDown(self):
         self.directory.cleanup()
@@ -54,12 +225,14 @@ class Service2Tests(unittest.TestCase):
         self.assertEqual(self.call('GET', f'/assets/{asset_id}').status_code, 404)
         history = self.call('GET', f'/assets/{asset_id}/history').json['data']
         self.assertEqual([row['action'] for row in history], ['CREATE', 'UPDATE', 'DELETE'])
+        self.assertEqual([row['user_id'] for row in history], [self.identity_ids['admin']] * 3)
 
     def test_role_permission_matrix(self):
         asset_id = self.create()
         reads = [('GET', '/assets', {'admin', 'auditor'}),
                  ('GET', f'/assets/{asset_id}', {'admin', 'analyst', 'auditor'}),
-                 ('GET', '/assets/search?asset_type=Server', {'admin', 'analyst', 'auditor'})]
+                 ('GET', '/assets/search?asset_type=Server', {'admin', 'analyst', 'auditor'}),
+                 ('GET', f'/assets/{asset_id}/history', {'admin', 'auditor'})]
         for method, route, allowed in reads:
             for role in self.tokens:
                 with self.subTest(method=method, route=route, role=role):
@@ -109,13 +282,17 @@ class Service2Tests(unittest.TestCase):
         self.assertEqual(response.status_code, 401)
         response = self.client.post(PREFIX + '/dev/login', json={'username': 'maria_admin', 'password': 'wrong'})
         self.assertEqual(response.status_code, 401)
+        response = self.client.post(PREFIX + '/dev/login', json={'username': 'maria_admin', 'password': PASSWORD})
+        self.assertEqual(response.status_code, 200)
+        local_token = response.json['data']['access_token']
+        self.assert_error(self.client.get(self.protected_url, headers={'Authorization': 'Bearer ' + local_token}),
+                          401, 'A valid Bearer token is required')
         with self.app.app_context():
             db = get_db()
             self.assertNotEqual(db.execute('SELECT password_hash FROM users WHERE id=1').fetchone()[0], PASSWORD)
-            self.assertIsNone(db.execute('SELECT * FROM auth_sessions WHERE token_hash=?', (self.tokens['admin'],)).fetchone())
-            db.execute('UPDATE auth_sessions SET expires_at=? WHERE token_hash=?',
-                       (int(time.time()) - 1, digest(self.tokens['admin'])))
-            db.commit()
+            self.assertIsNone(db.execute('SELECT * FROM auth_sessions WHERE token_hash=?', (local_token,)).fetchone())
+            self.assertIsNotNone(db.execute('SELECT * FROM auth_sessions WHERE token_hash=?', (digest(local_token),)).fetchone())
+        self.tokens['admin'] = self.make_token(exp=int(time.time()) - 1)
         self.assertEqual(self.call('GET').status_code, 401)
 
     def test_inactive_and_suspended_accounts_cannot_login_or_reuse_token(self):
@@ -125,7 +302,28 @@ class Service2Tests(unittest.TestCase):
                 get_db().commit()
             response = self.client.post(PREFIX + '/dev/login', json={'username': 'maria_admin', 'password': PASSWORD})
             self.assertEqual(response.status_code, 401)
-            self.assertEqual(self.call('GET').status_code, 401)
+            self.assertEqual(self.call('GET').status_code, 200)
+            self.update_identity('UPDATE users SET account_status=? WHERE user_id=?',
+                                 (status, self.identity_ids['admin']))
+            self.assert_error(self.call('GET'), 403, 'Account is inactive or suspended')
+            self.update_identity('UPDATE users SET account_status=? WHERE user_id=?',
+                                 ('Active', self.identity_ids['admin']))
+
+    def test_local_owner_constraints_and_service1_actor_schema(self):
+        self.assertEqual(self.call('POST', json={**ASSET, 'owner_id': self.identity_ids['admin']}).status_code, 400)
+        asset_id = self.create()
+        self.assertEqual(self.call('PUT', f'/assets/{asset_id}',
+                                  json={'owner_id': self.identity_ids['admin']}).status_code, 400)
+        self.assertEqual(self.call('GET', f'/assets/{asset_id}').json['data']['owner_id'], 1)
+        with self.app.app_context():
+            db = get_db()
+            self.assertEqual(db.execute('PRAGMA foreign_key_list(asset_history)').fetchall(), [])
+            self.assertEqual(db.execute('PRAGMA foreign_key_list(logs)').fetchall(), [])
+            for table in ('assets', 'auth_sessions'):
+                self.assertTrue(any(row['table'] == 'users'
+                                    for row in db.execute('PRAGMA foreign_key_list(' + table + ')')))
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute('DELETE FROM users WHERE id=?', (1,))
 
     def test_ipv6_and_not_found_and_failed_update(self):
         asset_id = self.create(ip_address='2001:db8::1')
