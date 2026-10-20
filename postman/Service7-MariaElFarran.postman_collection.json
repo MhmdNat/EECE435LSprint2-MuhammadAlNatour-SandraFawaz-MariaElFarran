@@ -1,0 +1,1405 @@
+{
+  "info": {
+    "name": "Service 7 - Vulnerability Management - Maria El Farran",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Actual local execution required. Depends on Service 2 accounts/assets. All example findings and CVE identifiers are test inputs, not verified security findings. Run in order once; repeated creates for the same CVE/asset return 409."
+  },
+  "variable": [
+    {
+      "key": "service7_url",
+      "value": "http://127.0.0.1:5007"
+    },
+    {
+      "key": "identity_url",
+      "value": "http://127.0.0.1:5001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.environment.set('s7_token_admin',pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login analyst",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"seed_analyst\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.environment.set('s7_token_analyst',pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login employee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"seed_employee\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.environment.set('s7_token_employee',pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login auditor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_url}}/users/login",
+        "description": "Service 1 login (seed test account). Keep demo_password local. Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"seed_auditor\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.environment.set('s7_token_auditor',pm.response.json().data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Wrong password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_url}}/users/login",
+        "description": " Expected HTTP 401. Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"seed_admin\",\n  \"password\": \"deliberately-wrong\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Create server vulnerability",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": "Example CVE-format identifier for testing, not a claim that the CVE is assigned. Asset 1 is verified through Service 2 HTTP API. Expected HTTP 201. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lab test - server remediation\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10001\",\n  \"cvss_score\": 9.5,\n  \"severity_level\": \"Critical\",\n  \"affected_asset_id\": 1,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.environment.set('s7_vulnerability_id',pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Create laptop vulnerability",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 201. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lab test - laptop finding\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10002\",\n  \"cvss_score\": 6.1,\n  \"severity_level\": \"Medium\",\n  \"affected_asset_id\": 2,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.environment.set('s7_second_id',pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Create disposable test vulnerability",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 201. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Disposable deletion test\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10003\",\n  \"cvss_score\": 3.1,\n  \"severity_level\": \"Low\",\n  \"affected_asset_id\": 1,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.environment.set('s7_delete_id',pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 List vulnerabilities",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Get before update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reject skipped status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Resolved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Analyst starts investigation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_analyst}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Under Investigation\",\n  \"description\": \"Analyst reviewed the sample finding.\",\n  \"severity_level\": \"High\",\n  \"cvss_score\": 8.1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Get after update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Search CVE",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/search?cve_identifier=CVE-2026-10001",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Search severity",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/search?severity_level=High",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Search asset",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/search?affected_asset_id=1",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Search status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/search?status=Under%20Investigation",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Search combined",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/search?severity_level=High&affected_asset_id=1",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Search no match",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/search?cve_identifier=CVE-2026-99999",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Missing vulnerability",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/999999",
+        "description": " Expected HTTP 404. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Reject invalid CVE",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lab test - server remediation\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"invalid\",\n  \"cvss_score\": 9.5,\n  \"severity_level\": \"Critical\",\n  \"affected_asset_id\": 1,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Reject invalid CVSS",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lab test - server remediation\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10001\",\n  \"cvss_score\": 11,\n  \"severity_level\": \"Critical\",\n  \"affected_asset_id\": 1,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Reject invalid severity",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lab test - server remediation\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10001\",\n  \"cvss_score\": 9.5,\n  \"severity_level\": \"Extreme\",\n  \"affected_asset_id\": 1,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Reject missing title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10001\",\n  \"cvss_score\": 9.5,\n  \"severity_level\": \"Critical\",\n  \"affected_asset_id\": 1,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Reject unknown asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lab test - server remediation\",\n  \"description\": \"Sample vulnerability for local workflow testing; not a verified finding.\",\n  \"cve_identifier\": \"CVE-2026-10001\",\n  \"cvss_score\": 9.5,\n  \"severity_level\": \"Critical\",\n  \"affected_asset_id\": 999999,\n  \"discovery_source\": \"Manual lab test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Missing token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 401. Maria El Farran.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Employee denied",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 403. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_employee}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Auditor reads",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_auditor}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Auditor cannot update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 403. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_auditor}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Unauthorized change\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Analyst cannot delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_delete_id}}",
+        "description": " Expected HTTP 403. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_analyst}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Deletion test still exists",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_delete_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Progress to In Progress",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_analyst}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Resolve vulnerability",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_analyst}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Resolved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Close vulnerability",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_analyst}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Reject reopening closed record",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}",
+        "description": " Expected HTTP 400. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Get lifecycle history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_vulnerability_id}}/history",
+        "description": " Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Admin deletes disposable record",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_delete_id}}",
+        "description": "Send only after approving permanent deletion of the disposable test record. Expected HTTP 200. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Deleted record absent",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{service7_url}}/mariaelfarran/vulnerabilities/{{s7_delete_id}}",
+        "description": " Expected HTTP 404. Maria El Farran.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{s7_token_admin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
