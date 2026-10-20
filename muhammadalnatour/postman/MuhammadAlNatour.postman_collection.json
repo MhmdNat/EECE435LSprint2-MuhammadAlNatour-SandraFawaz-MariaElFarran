@@ -2,7 +2,7 @@
   "info": {
     "name": "Muhammad Al Natour - Services 3, 4, 9",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run folder 0 first: it logs in through Service 1 (Sandra Fawaz) and saves one token per role, used by every service. Then run each service folder top to bottom. Each service ends by checking that its audit events reached Service 5."
+    "description": "Run folder 0 first: it logs in through Service 1 (Sandra Fawaz) and saves one token per role, used by every service, and creates the assets in Service 2 (Maria El Farran) that incidents refer to. Then run each service folder top to bottom. Each service ends by checking that its audit events reached Service 5."
   },
   "variable": [
     {
@@ -13,6 +13,16 @@
     {
       "key": "s5_url",
       "value": "http://127.0.0.1:5005",
+      "type": "string"
+    },
+    {
+      "key": "s2_url",
+      "value": "http://127.0.0.1:5002",
+      "type": "string"
+    },
+    {
+      "key": "s8_url",
+      "value": "http://127.0.0.1:5008",
       "type": "string"
     },
     {
@@ -350,6 +360,137 @@
               }
             }
           ]
+        },
+        {
+          "name": "09 Service 2 login (maria_admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s2_url}}/mariaelfarran/dev/login",
+            "description": "Service 2 (Maria El Farran) still has its own local login; this token is used only to create the assets below. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"maria_admin\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 200) pm.environment.set('token_s2_admin', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Create asset in Service 2: Mail gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s2_url}}/mariaelfarran/assets",
+            "description": "Creates a real asset in Service 2 (Maria El Farran); Service 3 checks affected_asset_id against it. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_s2_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_name\": \"Mail gateway\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"10.20.0.5\",\n  \"department\": \"IT\",\n  \"owner_id\": 1,\n  \"criticality_level\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 201) pm.environment.set('s2_asset_1', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Create asset in Service 2: Finance file server",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{s2_url}}/mariaelfarran/assets",
+            "description": "Creates a real asset in Service 2 (Maria El Farran); Service 3 checks affected_asset_id against it. Expected HTTP status: 201. Developed by Muhammad Al Natour.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_s2_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_name\": \"Finance file server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"10.20.0.9\",\n  \"department\": \"IT\",\n  \"owner_id\": 1,\n  \"criticality_level\": \"Critical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                  "if (pm.response.code === 201) pm.environment.set('s2_asset_2', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -383,7 +524,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": 1\n}",
+                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": {{s2_asset_1}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -430,7 +571,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"title\": \"Ransomware on file server\",\n  \"description\": \"Files encrypted on the shared drive\",\n  \"category\": \"Malware\",\n  \"severity\": \"Critical\",\n  \"affected_asset_id\": 2\n}",
+                  "raw": "{\n  \"title\": \"Ransomware on file server\",\n  \"description\": \"Files encrypted on the shared drive\",\n  \"category\": \"Malware\",\n  \"severity\": \"Critical\",\n  \"affected_asset_id\": {{s2_asset_2}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -526,7 +667,7 @@
                   }
                 ],
                 "url": "{{s3_url}}/muhammadalnatour/incidents/{{s3_incident_id}}/assign",
-                "description": "Assigns the incident to seed_analyst. The assignee must hold the Security Analyst role. Recorded in audit logs. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "description": "Assigns the incident to seed_analyst. The assignee must hold the Security Analyst role. Recorded in audit logs, and Service 8 (Sandra Fawaz) notifies the analyst. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -555,7 +696,8 @@
                     "exec": [
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
-                      "pm.test('Assigned to seed_analyst', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(Number(pm.environment.get('user_id_analyst'))));"
+                      "pm.test('Assigned to seed_analyst', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(Number(pm.environment.get('user_id_analyst'))));",
+                      "pm.test('Analyst notified through Service 8', () => pm.expect(pm.response.json().notification).to.eql('sent'));"
                     ]
                   }
                 }
@@ -954,7 +1096,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"Extreme\",\n  \"affected_asset_id\": 1\n}",
+                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"Extreme\",\n  \"affected_asset_id\": {{s2_asset_1}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1078,7 +1220,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": 1\n}",
+                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": {{s2_asset_1}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1395,7 +1537,85 @@
               ]
             },
             {
-              "name": "44 Audit trail delivered to Service 5",
+              "name": "44 Affected asset does not exist",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s3_url}}/muhammadalnatour/incidents",
+                "description": "Validation error: affected_asset_id is checked against Service 2 (Maria El Farran) and 999999 does not exist. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_employee}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Phishing email targeting finance\",\n  \"description\": \"Employee received a credential-harvesting link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });",
+                      "pm.test('Explains the missing asset', () => pm.expect(pm.response.json().message).to.eql('Affected asset does not exist'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "45 Analyst received assignment notification",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s8_url}}/notifications/user/{{user_id_analyst}}",
+                "description": "Service 8 (Sandra Fawaz) holds the Incident Assignment notification Service 3 sent when request 14 assigned the incident. Expected HTTP status: 200. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_analyst}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Incident Assignment notification present', () => pm.expect(pm.response.json().data.map(n => n.notification_type)).to.include('Incident Assignment'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "46 Audit trail delivered to Service 5",
               "request": {
                 "method": "GET",
                 "header": [],

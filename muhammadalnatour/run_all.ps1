@@ -1,8 +1,9 @@
-# Starts Services 1 and 5 (Sandra Fawaz) and Services 3, 4, 9 (Muhammad Al Natour) for local development.
+# Starts Services 1, 5, 8 (Sandra Fawaz), Service 2 (Maria El Farran) and Services 3, 4, 9 (Muhammad Al Natour)
+# for local development. Service 3 checks assets in Service 2 and sends assignment notifications to Service 8.
 # Usage (from anywhere): powershell -ExecutionPolicy Bypass -File muhammadalnatour\run_all.ps1
-#   -SandraRoot <dir>  folder containing service1/ and service5/ (default: the repository root)
+#   -SandraRoot <dir>  folder containing service1/, service5/, service8/ and service2-mariaelfarran/ (default: repository root)
 #   -Hidden            start the servers without console windows (stop them with -Stop)
-#   -Stop              stop whatever is listening on ports 5001, 5003, 5004, 5005, 5009
+#   -Stop              stop whatever is listening on ports 5001, 5002, 5003, 5004, 5005, 5008, 5009
 param(
     [string]$SandraRoot = (Split-Path $PSScriptRoot -Parent),
     [string]$Password,
@@ -10,7 +11,7 @@ param(
     [switch]$Stop
 )
 $ErrorActionPreference = 'Stop'
-$ports = 5001, 5005, 5003, 5004, 5009
+$ports = 5001, 5005, 5008, 5002, 5003, 5004, 5009
 
 if ($Stop) {
     foreach ($port in $ports) {
@@ -39,6 +40,12 @@ $env:JWT_SECRET = (Get-Content $secretFile -Raw).Trim()
 $env:SEED_PASSWORD = $Password
 $env:SERVICE_USERNAME = 'svc_muhammadalnatour'
 $env:SERVICE_PASSWORD = $Password
+# Services 1 and 8 send their own audit events as this Active administrator (created by the seed below).
+$env:AUDIT_ADMIN_USERNAME = 'seed_admin'
+# Service 2 still uses its own local login; Service 3 signs in there to check affected assets.
+$env:ASSET_USERNAME = 'maria_admin'
+$env:ASSET_PASSWORD = $Password
+if (-not $env:ASSET_DATABASE) { $env:ASSET_DATABASE = Join-Path $PSScriptRoot 'instancessets.sqlite3' }
 if (-not $env:DATABASE_PATH) { $env:DATABASE_PATH = Join-Path $SandraRoot 'database.db' }
 
 # Prefer the py launcher, then a real python.exe; a bare "python" can resolve to a stray file or Store alias.
@@ -74,9 +81,20 @@ $sandraPython = Ensure-Venv $SandraRoot
 Push-Location -LiteralPath $SandraRoot
 & $sandraPython -m service1.database --seed-test-users | Out-Null
 & $sandraPython -m service5.database | Out-Null
+& $sandraPython -m service8.database | Out-Null
 Pop-Location
 Start-Server 'Service 1 - Users (5001)' $SandraRoot $sandraPython '-m service1.app'
 Start-Server 'Service 5 - Audit Logs (5005)' $SandraRoot $sandraPython '-m service5.app'
+Start-Server 'Service 8 - Notifications (5008)' $SandraRoot $sandraPython '-m service8.app'
+
+$assetFolder = Join-Path $SandraRoot 'service2-mariaelfarran'
+if (-not (Test-Path -LiteralPath $assetFolder)) { throw "service2-mariaelfarran/ not found in $SandraRoot." }
+$assetPython = Ensure-Venv $assetFolder
+Push-Location -LiteralPath $assetFolder
+& $assetPython -m flask --app app init-db | Out-Null
+& $assetPython -m flask --app app seed-demo-users --password $Password | Out-Null
+Pop-Location
+Start-Server 'Service 2 - Assets (5002)' $assetFolder $assetPython 'app.py'
 
 foreach ($service in 'service3-incidents', 'service4-threats', 'service9-playbooks') {
     $folder = Join-Path $PSScriptRoot $service
@@ -92,4 +110,4 @@ foreach ($port in $ports) {
     $up = [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
     Write-Host ("Port {0}: {1}" -f $port, $(if ($up) { 'listening' } else { 'NOT listening - check its window' }))
 }
-Write-Host "Postman: set demo_password to the same password, run folder 0 first."
+Write-Host "Postman: set demo_password to the same password, run folder 0 first (it also creates the Service 2 assets)."

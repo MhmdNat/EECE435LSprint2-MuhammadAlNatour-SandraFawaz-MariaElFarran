@@ -24,7 +24,7 @@ def req(name, method, path, desc, status, token=None, body=None, raw=None, tests
     if body is not None or raw is not None:
         request['header'].append({'key': 'Content-Type', 'value': 'application/json'})
         if raw is None:
-            raw = re.sub(r'"(\{\{user_id_\w+\}\})"', r'\1', json.dumps(body, indent=2))
+            raw = re.sub(r'"(\{\{(?:user_id|s2_asset)_\w+\}\})"', r'\1', json.dumps(body, indent=2))
         request['body'] = {'mode': 'raw', 'raw': raw,
                            'options': {'raw': {'language': 'json'}}}
     events = [{'listen': 'test', 'script': {'type': 'text/javascript', 'exec': exec_lines}}]
@@ -63,6 +63,15 @@ def audit_check(name, service, actions):
                       f"[{expected}].forEach(a => pm.expect(seen).to.include(a)); }});"])
 
 
+def asset(n, name, asset_type, ip, criticality, var):
+    return req(f'{n} Create asset in Service 2: {name}', 'POST', '/assets',
+               'Creates a real asset in Service 2 (Maria El Farran); Service 3 checks affected_asset_id against it.', 201,
+               '{{token_s2_admin}}', {'asset_name': name, 'asset_type': asset_type, 'ip_address': ip, 'department': 'IT',
+                                      'owner_id': 1, 'criticality_level': criticality},
+               base='{{s2_url}}', prefix='/mariaelfarran',
+               tests=[f"if (pm.response.code === 201) pm.environment.set('{var}', pm.response.json().data.id);"])
+
+
 setup = [
     login('01', 'admin', 'seed_admin'),
     register('02', 'Second analyst, used to show "not assigned to you" errors.', 'seed_analyst2', 'Security Analyst'),
@@ -72,13 +81,19 @@ setup = [
     login('06', 'auditor', 'seed_auditor'), login('07', 'analyst2', 'seed_analyst2'),
     s1('08 Login with wrong password', 'POST', '/users/login', 'Failed authentication in Service 1.', 401,
        {'identifier': 'seed_admin', 'password': 'wrong-password'}),
+    req('09 Service 2 login (maria_admin)', 'POST', '/dev/login',
+        'Service 2 (Maria El Farran) still has its own local login; this token is used only to create the assets below.',
+        200, body={'username': 'maria_admin', 'password': '{{demo_password}}'}, base='{{s2_url}}', prefix='/mariaelfarran',
+        tests=["if (pm.response.code === 200) pm.environment.set('token_s2_admin', pm.response.json().data.access_token);"]),
+    asset('10', 'Mail gateway', 'Server', '10.20.0.5', 'High', 's2_asset_1'),
+    asset('11', 'Finance file server', 'Server', '10.20.0.9', 'Critical', 's2_asset_2'),
 ]
 
 
 INCIDENT = {'title': 'Phishing email targeting finance', 'description': 'Employee received a credential-harvesting link',
-            'category': 'Phishing', 'severity': 'High', 'affected_asset_id': 1}
+            'category': 'Phishing', 'severity': 'High', 'affected_asset_id': '{{s2_asset_1}}'}
 CRITICAL = {'title': 'Ransomware on file server', 'description': 'Files encrypted on the shared drive',
-            'category': 'Malware', 'severity': 'Critical', 'affected_asset_id': 2}
+            'category': 'Malware', 'severity': 'Critical', 'affected_asset_id': '{{s2_asset_2}}'}
 
 
 def step(n, value, role='analyst', note=''):
@@ -103,9 +118,11 @@ lifecycle = [
     req('13 Auditor retrieves specific incident', 'GET', '/incidents/{{s3_incident_id}}',
         'Read-only auditor retrieves full incident details including notes and status history.', 200, '{{token_auditor}}'),
     req('14 Admin assigns incident to analyst', 'PUT', '/incidents/{{s3_incident_id}}/assign',
-        'Assigns the incident to seed_analyst. The assignee must hold the Security Analyst role. Recorded in audit logs.',
+        'Assigns the incident to seed_analyst. The assignee must hold the Security Analyst role. Recorded in audit logs, '
+        'and Service 8 (Sandra Fawaz) notifies the analyst.',
         200, '{{token_admin}}', {'analyst_id': '{{user_id_analyst}}'},
-        tests=["pm.test('Assigned to seed_analyst', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(Number(pm.environment.get('user_id_analyst'))));"]),
+        tests=["pm.test('Assigned to seed_analyst', () => pm.expect(pm.response.json().data.assigned_analyst_id).to.eql(Number(pm.environment.get('user_id_analyst'))));",
+               "pm.test('Analyst notified through Service 8', () => pm.expect(pm.response.json().notification).to.eql('sent'));"]),
     step('15', 'Under Investigation'),
     req('16 Analyst adds investigation note', 'POST', '/incidents/{{s3_incident_id}}/notes',
         'Assigned analyst records investigation details linked to this incident.', 201, '{{token_analyst}}',
@@ -146,7 +163,15 @@ errors = [
         'Permission error: seed_analyst2 is not assigned to this incident.', 403, '{{token_analyst2}}', {'status': 'Closed'}),
     req('43 Note on closed incident', 'POST', '/incidents/{{s3_incident_id}}/notes',
         'Conflict: closed incidents no longer accept investigation notes.', 409, '{{token_analyst}}', {'content': 'Late note'}),
-    audit_check('44 Audit trail delivered to Service 5', 'Incident Management',
+    req('44 Affected asset does not exist', 'POST', '/incidents',
+        'Validation error: affected_asset_id is checked against Service 2 (Maria El Farran) and 999999 does not exist.',
+        400, '{{token_employee}}', {**INCIDENT, 'affected_asset_id': 999999},
+        tests=["pm.test('Explains the missing asset', () => pm.expect(pm.response.json().message).to.eql('Affected asset does not exist'));"]),
+    req('45 Analyst received assignment notification', 'GET', '/notifications/user/{{user_id_analyst}}',
+        'Service 8 (Sandra Fawaz) holds the Incident Assignment notification Service 3 sent when request 14 assigned the incident.',
+        200, '{{token_analyst}}', base='{{s8_url}}', prefix='', envelope=False,
+        tests=["pm.test('Incident Assignment notification present', () => pm.expect(pm.response.json().data.map(n => n.notification_type)).to.include('Incident Assignment'));"]),
+    audit_check('46 Audit trail delivered to Service 5', 'Incident Management',
                 ['INCIDENT_CREATED', 'INCIDENT_ASSIGNED', 'INCIDENT_STATUS_CHANGED', 'PERMISSION_DENIED']),
 ]
 
@@ -332,10 +357,13 @@ collection = {
     'info': {'name': f'{AUTHOR} - Services 3, 4, 9',
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
              'description': 'Run folder 0 first: it logs in through Service 1 (Sandra Fawaz) and saves one token per '
-                            'role, used by every service. Then run each service folder top to bottom. Each service '
+                            'role, used by every service, and creates the assets in Service 2 (Maria El Farran) that '
+                            'incidents refer to. Then run each service folder top to bottom. Each service '
                             'ends by checking that its audit events reached Service 5.'},
     'variable': [{'key': 's1_url', 'value': 'http://127.0.0.1:5001', 'type': 'string'},
                  {'key': 's5_url', 'value': 'http://127.0.0.1:5005', 'type': 'string'},
+                 {'key': 's2_url', 'value': 'http://127.0.0.1:5002', 'type': 'string'},
+                 {'key': 's8_url', 'value': 'http://127.0.0.1:5008', 'type': 'string'},
                  {'key': 's3_url', 'value': 'http://127.0.0.1:5003', 'type': 'string'},
                  {'key': 's4_url', 'value': 'http://127.0.0.1:5004', 'type': 'string'},
                  {'key': 's9_url', 'value': 'http://127.0.0.1:5009', 'type': 'string'}],
