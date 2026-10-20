@@ -1,8 +1,12 @@
-"""LOCAL DEVELOPMENT identity adapter. Replace with team Service 1 verification."""
+"""Service 1 JWT authentication; legacy local login remains available."""
 from functools import wraps
+from pathlib import Path
 import hashlib
+import os
 import secrets
+import sqlite3
 import time
+import jwt
 from flask import g, request
 from werkzeug.security import check_password_hash, generate_password_hash
 from vulnerabilities import APIError
@@ -43,21 +47,78 @@ def login(body):
 
 DUMMY_HASH = generate_password_hash(secrets.token_urlsafe(32))
 
+SERVICE1_ROLES = {
+    'Security Administrator': 'admin',
+    'Security Analyst': 'analyst',
+    'Regular Employee/User': 'employee',
+    'Auditor': 'auditor',
+}
+
+
+def read_service1_user(user_id):
+    """Read the current identity without creating or writing its database."""
+    try:
+        root = Path(__file__).resolve().parent.parent
+        path = Path(os.environ.get('DATABASE_PATH', str(root / 'database.db')))
+        if not path.is_absolute():
+            path = root / path
+        connection = sqlite3.connect(path.resolve().as_uri() + '?mode=ro',
+                                     uri=True, timeout=5.0)
+        try:
+            connection.row_factory = sqlite3.Row
+            row = connection.execute(
+                'SELECT user_id AS id, full_name, username, role, account_status '
+                'FROM users WHERE user_id=?', (user_id,)).fetchone()
+            return dict(row) if row is not None else None
+        finally:
+            connection.close()
+    except (sqlite3.Error, OSError, ValueError):
+        raise APIError('Service 1 identity database is unavailable', 503) from None
+
+
+def authenticate_service1_user():
+    parts = request.headers.get('Authorization', '').split()
+    if len(parts) != 2 or parts[0].lower() != 'bearer':
+        raise APIError('A valid Bearer token is required', 401)
+    secret = os.environ.get('JWT_SECRET')
+    if not secret or secret == 'replace-with-a-random-secret-before-running':
+        raise APIError('Internal server error', 500)
+    try:
+        claims = jwt.decode(
+            parts[1], secret, algorithms=['HS256'],
+            options={'require': ['sub', 'username', 'role', 'iat', 'exp']})
+    except (jwt.InvalidTokenError, TypeError, ValueError, OverflowError):
+        raise APIError('A valid Bearer token is required', 401) from None
+    subject = claims.get('sub')
+    if (not isinstance(subject, str) or not subject.isascii()
+            or not subject.isdecimal() or len(subject) > 19
+            or not 0 < int(subject) <= 9223372036854775807
+            or not isinstance(claims.get('username'), str)
+            or not isinstance(claims.get('role'), str)
+            or claims['role'] not in SERVICE1_ROLES
+            or type(claims.get('iat')) is not int
+            or type(claims.get('exp')) is not int):
+        raise APIError('A valid Bearer token is required', 401)
+    user = read_service1_user(int(subject))
+    if user is None or user['username'] != claims['username']:
+        raise APIError('A valid Bearer token is required', 401)
+    user['role'] = SERVICE1_ROLES.get(user['role'])
+    return user
+
 
 def roles_allowed(*roles):
     def decorate(view):
         @wraps(view)
         def protected(*args, **kwargs):
-            parts = request.headers.get('Authorization', '').split()
-            user = None
-            if len(parts) == 2 and parts[0].lower() == 'bearer':
-                user = get_db().execute(
-                    'SELECT u.* FROM users u JOIN auth_sessions s ON s.user_id=u.id '
-                    'WHERE s.token_hash=? AND s.expires_at>? AND u.account_status=?',
-                    (digest(parts[1]), int(time.time()), 'Active')).fetchone()
-            if user is None:
-                log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}')
-                raise APIError('A valid Bearer token is required', 401)
+            try:
+                user = authenticate_service1_user()
+            except APIError as error:
+                if error.code == 401:
+                    log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}')
+                raise
+            if user['account_status'] != 'Active':
+                log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}', user_id=user['id'])
+                raise APIError('Account is inactive or suspended', 403)
             if user['role'] not in roles:
                 log_event('PERMISSION_DENIED', f'{request.method} {request.path}', user_id=user['id'])
                 raise APIError('User does not have permission to perform this operation', 403)

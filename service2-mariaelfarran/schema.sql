@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS assets (
 CREATE TABLE IF NOT EXISTS asset_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     asset_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL REFERENCES users(id),
+    user_id INTEGER NOT NULL, -- Service 1 actor id; independent of local owners.
     action TEXT NOT NULL,
     before_json TEXT,
     after_json TEXT,
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS asset_history (
 );
 CREATE TABLE IF NOT EXISTS logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER REFERENCES users(id),
+    user_id INTEGER, -- Service 1 actor id, or NULL for an unverified identity.
     action TEXT NOT NULL,
     description TEXT NOT NULL,
     severity_level TEXT NOT NULL,

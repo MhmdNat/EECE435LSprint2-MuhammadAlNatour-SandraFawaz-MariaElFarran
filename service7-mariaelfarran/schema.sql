@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS vulnerabilities (
 CREATE TABLE IF NOT EXISTS vulnerability_history (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  vulnerability_id INTEGER NOT NULL,
- actor_id INTEGER NOT NULL REFERENCES users(id),
+ actor_id INTEGER NOT NULL, -- Service 1 actor id; no local-user requirement.
  action TEXT NOT NULL,
  before_json TEXT,
  after_json TEXT,
