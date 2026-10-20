@@ -1,0 +1,182 @@
+{
+  "info": {
+    "name": "Service 1 - Role Change (to merge into existing collection)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "S1-RC00 - Register a fresh user to promote (setup)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.unset(\"role_target_id\");",
+              "const username = \"role_target_\" + Date.now();",
+              "pm.environment.set(\"role_target_username\", username);",
+              "pm.request.body.update(JSON.stringify({",
+              "    full_name: \"Role Target\",",
+              "    username: username,",
+              "    email: username + \"@example.com\",",
+              "    password: \"SprintPassword12!\",",
+              "    department: \"Security\",",
+              "    role: \"Regular Employee/User\"",
+              "}, null, 2));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Registration message, target identity and initial role\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.message).to.eql(\"User registered successfully\");",
+              "    pm.expect(body.data.user_id).to.be.a(\"number\").and.above(0);",
+              "    pm.expect(body.data.username).to.eql(pm.environment.get(\"role_target_username\"));",
+              "    pm.expect(body.data.role).to.eql(\"Regular Employee/User\");",
+              "    pm.environment.set(\"role_target_id\", body.data.user_id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Role Target\",\n  \"username\": \"{{role_target_username}}\",\n  \"email\": \"{{role_target_username}}@example.com\",\n  \"password\": \"SprintPassword12!\",\n  \"department\": \"Security\",\n  \"role\": \"Regular Employee/User\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/users/register",
+        "description": "Run RC00, RC01 and RC02 in order using the existing \"Service 1 Local\" environment. Service 5 must be running and Service 1 must have a valid AUDIT_ADMIN_USERNAME. This public setup request uses no authentication. The pre-request script creates a fresh timestamp-based username and clears any stale role_target_id. The Tests tab saves the new ID only after a valid 201 response.\n\nEXPECTED: HTTP 201; exact message \"User registered successfully\"; data.role = \"Regular Employee/User\". Before setup, the fresh username has no row; afterward it has one Regular Employee/User row. Public registration records \"User creation\"; no \"Role changes\" record should exist for this fresh target until RC01.\n\nDocument source: Security Administrator permissions: assign/update user roles; Mandatory Automatic Logging Events: \"Role changes\".\n\nRead-only DB Browser SQL (Postman variables are not expanded by DB Browser; substitute the generated username). Run the users SELECT before and after each role request:\n\n```sql\n-- Replace role_target_PASTE_TIMESTAMP with role_target_username from Postman.\nSELECT user_id, username, role, account_status\nFROM users WHERE username = 'role_target_PASTE_TIMESTAMP';\n\nSELECT log_id, user_id, action, description, severity, related_service, timestamp\nFROM logs\nWHERE action = 'Role changes'\n  AND description LIKE 'Changed role of user ' ||\n      (SELECT user_id FROM users WHERE username = 'role_target_PASTE_TIMESTAMP') || ': %'\nORDER BY log_id;\n```"
+      }
+    },
+    {
+      "name": "S1-RC01 - Change a user's role as Administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Administrator changed the intended target to Security Analyst\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.message).to.eql(\"User role updated successfully\");",
+              "    pm.expect(String(body.data.user_id)).to.eql(String(pm.environment.get(\"role_target_id\")));",
+              "    pm.expect(body.data.role).to.eql(\"Security Analyst\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"Security Analyst\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/users/{{role_target_id}}/role",
+        "description": "Run after RC00. Uses Bearer {{token_admin}} from the existing \"Service 1 Local\" environment.\n\nEXPECTED: HTTP 200; exact message \"User role updated successfully\"; data.user_id equals role_target_id; data.role = \"Security Analyst\". Before this request, the target is Regular Employee/User; afterward it is Security Analyst. Other user fields remain unchanged. The role update commits before the HTTP audit write; an audit failure can return generic 500 after the role has changed.\n\nEXPECTED audit: action \"Role changes\", severity \"Information\", user_id = the calling administrator ID (not the target ID), related_service \"Users and Identity Management Service\", description \"Changed role of user <role_target_id>: Regular Employee/User -> Security Analyst.\". The SQL below identifies the target through the description because logs.user_id stores the actor.\n\nDocument source: Security Administrator permissions: assign/update user roles; Mandatory Automatic Logging Events: \"Role changes\".\n\nRead-only DB Browser SQL; replace the sample username with role_target_username. Run the users SELECT before and after this request; afterward the logs SELECT should return the role-change event:\n\n```sql\n-- Replace role_target_PASTE_TIMESTAMP with role_target_username from Postman.\nSELECT user_id, username, role, account_status\nFROM users WHERE username = 'role_target_PASTE_TIMESTAMP';\n\nSELECT log_id, user_id, action, description, severity, related_service, timestamp\nFROM logs\nWHERE action = 'Role changes'\n  AND description LIKE 'Changed role of user ' ||\n      (SELECT user_id FROM users WHERE username = 'role_target_PASTE_TIMESTAMP') || ': %'\nORDER BY log_id;\n```"
+      }
+    },
+    {
+      "name": "S1-RC02 - Reject role change by a Regular user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 403\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "pm.test(\"Exact permission-denied error\", function () {",
+              "    pm.expect(pm.response.json()).to.deep.eql({",
+              "        status: \"error\",",
+              "        message: \"User does not have permission to perform this operation\"",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_regular}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"Security Analyst\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/users/{{role_target_id}}/role",
+        "description": "Run after RC01. Uses Bearer {{token_regular}} from the existing \"Service 1 Local\" environment. Administrator permission is checked before same-role handling, so this request is rejected even though RC01 already set the target to Security Analyst.\n\nEXPECTED: HTTP 403; exact error {\"status\":\"error\",\"message\":\"User does not have permission to perform this operation\"}. Before and after this request, the target remains Security Analyst. No additional \"Role changes\" event is created; the existing denial handler records \"Unauthorized access attempts\" with Warning severity and the regular caller ID. If the required denial audit fails, the existing behavior returns generic 500 instead.\n\nDocument source: Security Administrator permissions: assign/update user roles; Mandatory Automatic Logging Events: \"Role changes\".\n\nRead-only DB Browser SQL; replace the sample username with role_target_username. Compare the users and Role changes results before and after this request; they should be unchanged. The final SELECT checks the denial event:\n\n```sql\n-- Replace role_target_PASTE_TIMESTAMP with role_target_username from Postman.\nSELECT user_id, username, role, account_status\nFROM users WHERE username = 'role_target_PASTE_TIMESTAMP';\n\nSELECT log_id, user_id, action, description, severity, related_service, timestamp\nFROM logs\nWHERE action = 'Role changes'\n  AND description LIKE 'Changed role of user ' ||\n      (SELECT user_id FROM users WHERE username = 'role_target_PASTE_TIMESTAMP') || ': %'\nORDER BY log_id;\n\nSELECT log_id, user_id, action, description, severity, related_service, timestamp\nFROM logs\nWHERE action = 'Unauthorized access attempts'\n  AND description = 'Rejected PUT /users/' ||\n      (SELECT user_id FROM users WHERE username = 'role_target_PASTE_TIMESTAMP') || '/role.'\nORDER BY log_id;\n```"
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from urllib.request import Request, urlopen
 
@@ -206,6 +207,33 @@ def api_update_user(user_id):
     write_audit_log(caller["user_id"], "Data modification operations",
                     f"Updated user {user_id} ({', '.join(sorted(changes))}).")
     return success("User updated successfully", updated)
+
+
+# Author: Sandra Fawaz
+@app.route("/users/<user_id>/role", methods=["PUT"])
+def api_update_user_role(user_id):
+    caller = authenticate_request()
+    require_roles(caller, (ADMIN,))
+    user_id = parse_user_id(user_id)
+    data = read_json(("role",))
+    role = text_field(data, "role")
+    if role not in ROLES:
+        raise APIError("Invalid role", 400)
+    target = database.get_user_by_id(user_id)
+    if target is None:
+        raise database.UserNotFoundError()
+    if caller["user_id"] == user_id:
+        raise APIError("Administrators cannot change their own role", 403)
+    if target["username"] == os.environ.get("AUDIT_ADMIN_USERNAME", "").strip():
+        raise APIError("The audit administrator's role cannot be changed", 403)
+    updated, old_role, changed = database.update_user_role(user_id, role)
+    if not changed:
+        return success("User role unchanged", updated)
+    write_audit_log(
+        caller["user_id"], "Role changes",
+        f"Changed role of user {user_id}: {old_role} -> {role}.",
+    )
+    return success("User role updated successfully", updated)
 
 
 # Author: Sandra Fawaz
