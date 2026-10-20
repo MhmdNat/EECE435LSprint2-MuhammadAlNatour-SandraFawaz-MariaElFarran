@@ -18,7 +18,7 @@ class AuditOutboxTests(unittest.TestCase):
         self.db.row_factory = sqlite3.Row
         self.db.execute('CREATE TABLE audit_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, '
                         "created_at TEXT NOT NULL DEFAULT 'now')")
-        self.client = audit.AuditClient('http://audit.invalid', FakeIdentity(), 'Incident Management', lambda: self.db)
+        self.client = audit.AuditClient('http://audit.invalid', FakeIdentity(), 'Incident Management Service', lambda: self.db)
         self.context = self.app.app_context()
         self.context.push()
 
@@ -27,10 +27,10 @@ class AuditOutboxTests(unittest.TestCase):
 
     def test_delivered_events_leave_the_outbox(self):
         with mock.patch.object(audit, 'call', return_value=(201, {})) as call:
-            self.client.record('INCIDENT_CREATED', 'Incident 1 reported', 'Information', 3)
+            self.client.record('Incident creation', 'Incident 1 reported', 'Information', 3)
         body = call.call_args.kwargs['body']
-        self.assertEqual(body, {'user_id': 3, 'action': 'INCIDENT_CREATED', 'description': 'Incident 1 reported',
-                                'severity': 'Information', 'related_service': 'Incident Management'})
+        self.assertEqual(body, {'user_id': 3, 'action': 'Incident creation', 'description': 'Incident 1 reported',
+                                'severity': 'Information', 'related_service': 'Incident Management Service'})
         self.assertEqual(call.call_args.kwargs['token'], 'service-token')
         self.assertEqual(self.client.pending(), 0)
 

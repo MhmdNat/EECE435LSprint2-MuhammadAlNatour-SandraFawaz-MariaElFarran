@@ -25,7 +25,7 @@ def create_app(config=None):
     app.config.update(config or {})
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
-    configure(app, 'Incident Management', get_db)
+    configure(app, 'Incident Management Service', get_db)
     if 'ASSETS' not in app.config:
         app.config['ASSETS'] = AssetClient(
             os.environ.get('ASSET_URL', 'http://127.0.0.1:5002/mariaelfarran'), app.config['IDENTITY'],
@@ -64,7 +64,7 @@ def create_app(config=None):
         try:
             check_visibility(incident, g.user)
         except APIError:
-            log_event('PERMISSION_DENIED', f'{request.method} {request.path}', user_id=g.user['id'])
+            log_event('Unauthorized access attempts', f'{request.method} {request.path}', user_id=g.user['id'])
             raise
         return incident
 
@@ -76,7 +76,7 @@ def create_app(config=None):
         if not current_app.config['ASSETS'].exists(values['affected_asset_id']):
             raise APIError('Affected asset does not exist')
         incident = repository.create(values, g.user['id'])
-        log_event('INCIDENT_CREATED', f"Incident {incident['id']} ({incident['severity']}) reported",
+        log_event('Incident creation', f"Incident {incident['id']} ({incident['severity']}) reported",
                   'Information', g.user['id'])
         response = jsonify(status='success', message='Incident created', data=incident)
         response.headers['Location'] = f"{PREFIX}/incidents/{incident['id']}"
@@ -98,7 +98,7 @@ def create_app(config=None):
     @roles_allowed('admin')
     def assign_incident(incident_id):
         incident, previous = repository.assign(incident_id, request.get_json())
-        log_event('INCIDENT_ASSIGNED', f"Incident {incident_id} assigned to analyst "
+        log_event('Incident assignment', f"Incident {incident_id} assigned to analyst "
                   f"{incident['assigned_analyst_id']} (previous: {previous})", 'Information', g.user['id'])
         # Service 8 tells the analyst; if it is down the notification is queued and the assignment still succeeds.
         delivery = current_app.config['NOTIFICATIONS'].send(
@@ -115,9 +115,9 @@ def create_app(config=None):
             incident, previous = repository.change_status(incident_id, request.get_json(), g.user)
         except APIError as error:
             if error.code == 403:
-                log_event('PERMISSION_DENIED', f'{request.method} {request.path}', user_id=g.user['id'])
+                log_event('Unauthorized access attempts', f'{request.method} {request.path}', user_id=g.user['id'])
             raise
-        log_event('INCIDENT_STATUS_CHANGED', f"Incident {incident_id}: {previous} -> {incident['status']}",
+        log_event('Incident status change', f"Incident {incident_id}: {previous} -> {incident['status']}",
                   'Information', g.user['id'])
         return jsonify(status='success', message='Incident status updated', data=incident)
 

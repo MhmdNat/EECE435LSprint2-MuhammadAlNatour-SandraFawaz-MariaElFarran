@@ -31,16 +31,16 @@ def roles_allowed(*roles):
         def protected(*args, **kwargs):
             parts = request.headers.get('Authorization', '').split()
             if len(parts) != 2 or parts[0].lower() != 'bearer':
-                log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}: missing token')
+                log_event('Unauthorized access attempts', f'{request.method} {request.path}: missing token')
                 raise APIError('A valid Bearer token is required', 401)
             try:
                 user = current_app.config['IDENTITY'].verify(parts[1])
             except APIError as error:
                 if error.code in (401, 403):
-                    log_event('AUTHENTICATION_DENIED', f'{request.method} {request.path}: {error}')
+                    log_event('Unauthorized access attempts', f'{request.method} {request.path}: {error}')
                 raise
             if user['role'] not in roles:
-                log_event('PERMISSION_DENIED', f'{request.method} {request.path}', user_id=user['id'])
+                log_event('Unauthorized access attempts', f'{request.method} {request.path}', user_id=user['id'])
                 raise APIError('User does not have permission to perform this operation', 403)
             g.user = user
             return view(*args, **kwargs)

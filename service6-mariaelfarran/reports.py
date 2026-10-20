@@ -70,8 +70,8 @@ class ReportService:
     def activity(self, limit=5, top=5):
         rows = self.rows('activity')
         actions = self.grouped(rows, 'action')
-        success = actions.get('LOGIN_SUCCESS', 0)
-        failed = actions.get('LOGIN_FAILED', 0)
+        success = actions.get('Successful login', 0)
+        failed = actions.get('Failed login', 0)
         most = sorted(actions.items(), key=lambda item: (-item[1], item[0]))[:top]
         return {'total_activities': len(rows), 'login_attempts': success + failed,
                 'successful_login_attempts': success, 'failed_login_attempts': failed,

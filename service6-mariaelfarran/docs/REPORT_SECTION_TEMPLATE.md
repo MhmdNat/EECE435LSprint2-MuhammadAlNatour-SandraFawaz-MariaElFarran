@@ -39,7 +39,7 @@ Use the method/path/parameter table in README. Explain at least three APIs in yo
 - **Summary:** totals across all six sources; Open means exactly Open; active incidents include Open, Under Investigation and Mitigated.
 - **Threats:** total count and severity/type distributions; newest records by UTC date_added. The source severity field is normalized to severity_level internally.
 - **Vulnerabilities:** total count and severity/status distributions; Critical counts all records whose severity is Critical, including resolved records.
-- **Activity:** count of stored audit records, recorded LOGIN_SUCCESS/LOGIN_FAILED totals, action frequencies and recent activities. The source timestamp/log_id fields are normalized internally.
+- **Activity:** count of stored audit records, recorded 'Successful login'/'Failed login' totals, action frequencies and recent activities. The source timestamp/log_id fields are normalized internally.
 
 [Insert actual API screenshots and captions. State the observed counts; do not copy unit-test fixture numbers.]
 

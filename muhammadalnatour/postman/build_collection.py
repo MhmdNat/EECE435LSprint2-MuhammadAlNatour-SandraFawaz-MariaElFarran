@@ -171,8 +171,8 @@ errors = [
         'Service 8 (Sandra Fawaz) holds the Incident Assignment notification Service 3 sent when request 14 assigned the incident.',
         200, '{{token_analyst}}', base='{{s8_url}}', prefix='', envelope=False,
         tests=["pm.test('Incident Assignment notification present', () => pm.expect(pm.response.json().data.map(n => n.notification_type)).to.include('Incident Assignment'));"]),
-    audit_check('46 Audit trail delivered to Service 5', 'Incident Management',
-                ['INCIDENT_CREATED', 'INCIDENT_ASSIGNED', 'INCIDENT_STATUS_CHANGED', 'PERMISSION_DENIED']),
+    audit_check('46 Audit trail delivered to Service 5', 'Incident Management Service',
+                ['Incident creation', 'Incident assignment', 'Incident status change', 'Unauthorized access attempts']),
 ]
 
 # ---------------- Service 4: Threat Intelligence ----------------
@@ -247,8 +247,8 @@ s4_errors = [
     s4('40 Threat not found', 'GET', '/threats/999999', 'Resource error: indicator ID does not exist.', 404, 'admin'),
     s4('41 Unsupported search field', 'GET', '/threats/search?description=tor', 'Validation error: field is not searchable.',
        400, 'analyst'),
-    audit_check('42 Audit trail delivered to Service 5', 'Threat Intelligence',
-                ['THREAT_CREATED', 'THREAT_UPDATED', 'THREAT_DELETED', 'PERMISSION_DENIED']),
+    audit_check('42 Audit trail delivered to Service 5', 'Threat Intelligence Service',
+                ['Threat creation', 'Threat update', 'Threat deletion', 'Unauthorized access attempts']),
 ]
 
 # ---------------- Service 9: Security Playbooks ----------------
@@ -349,8 +349,8 @@ s9_errors = [
     s9('45 Completed action is final', 'PUT', '/actions/{{s9_action_1}}/status', 'Conflict: completed actions cannot be reopened.',
        409, 'admin', {'status': 'In Progress'}),
     s9('46 Playbook not found', 'GET', '/playbooks/999999', 'Resource error: playbook ID does not exist.', 404, 'admin'),
-    audit_check('47 Audit trail delivered to Service 5', 'Security Playbooks',
-                ['PLAYBOOK_CREATED', 'ACTION_ADDED', 'ACTION_UPDATED', 'PLAYBOOK_DELETED', 'PERMISSION_DENIED']),
+    audit_check('47 Audit trail delivered to Service 5', 'Security Playbook and Response Automation Service',
+                ['Playbook creation', 'Response action creation', 'Response action update', 'Playbook deletion', 'Unauthorized access attempts']),
 ]
 
 collection = {

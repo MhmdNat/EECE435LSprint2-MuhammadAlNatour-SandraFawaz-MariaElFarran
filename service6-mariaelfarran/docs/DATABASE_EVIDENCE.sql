@@ -8,11 +8,11 @@
 SELECT COUNT(*) AS total_users FROM users;
 SELECT role,COUNT(*) AS users_by_role FROM users GROUP BY role;
 SELECT COUNT(*) AS total_activities FROM logs;
-SELECT SUM(action IN ('LOGIN_SUCCESS','LOGIN_FAILED')) AS recorded_login_attempts,
-       SUM(action='LOGIN_SUCCESS') AS successful_logins,
-       SUM(action='LOGIN_FAILED') AS failed_logins FROM logs;
+SELECT SUM(action IN ('Successful login','Failed login')) AS recorded_login_attempts,
+       SUM(action='Successful login') AS successful_logins,
+       SUM(action='Failed login') AS failed_logins FROM logs;
 SELECT action,COUNT(*) AS action_count FROM logs GROUP BY action ORDER BY action_count DESC,action LIMIT 5;
-SELECT log_id,user_id,action,related_service,timestamp FROM logs WHERE related_service='Security Reports' ORDER BY log_id DESC LIMIT 15;
+SELECT log_id,user_id,action,related_service,timestamp FROM logs WHERE related_service='Security Reports Service' ORDER BY log_id DESC LIMIT 15;
 .open --readonly instance/local_state/incidents.sqlite3
 SELECT id,title,severity,status,affected_asset_id FROM incidents ORDER BY id;
 SELECT COUNT(*) AS total_incidents FROM incidents;

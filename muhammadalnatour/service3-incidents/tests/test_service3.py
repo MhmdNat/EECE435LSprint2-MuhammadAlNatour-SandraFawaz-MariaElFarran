@@ -78,7 +78,7 @@ class Service3Tests(unittest.TestCase):
         self.assertEqual(self.call('PUT', f'/incidents/{incident_id}/assign', 'analyst',
                                    json={'analyst_id': 2}).status_code, 403)
         self.call('PUT', f'/incidents/{incident_id}/assign', json={'analyst_id': 2})
-        self.assertEqual(len(self.audit.actions('INCIDENT_ASSIGNED')), 1)
+        self.assertEqual(len(self.audit.actions('Incident assignment')), 1)
 
     def test_role_matrix_and_record_visibility(self):
         mine = self.create()
@@ -96,7 +96,7 @@ class Service3Tests(unittest.TestCase):
         self.assertEqual(self.status(mine, 'Under Investigation', 'analyst2').status_code, 403)
         self.assertEqual(self.status(mine, 'Under Investigation', 'employee').status_code, 403)
         self.assertEqual(self.call('POST', f'/incidents/{mine}/notes', 'auditor', json={'content': 'x'}).status_code, 403)
-        denied = self.audit.actions('PERMISSION_DENIED')
+        denied = self.audit.actions('Unauthorized access attempts')
         self.assertGreaterEqual(len(denied), 8)
         self.assertTrue(all(event['user_id'] for event in denied))
 

@@ -54,7 +54,7 @@ Capture separate readable sections for:
 
 Example caption: **Maria El Farran — SQL GROUP BY results match the vulnerability report’s severity and status totals.**
 
-Run activity verification without other clients generating records: each report call itself creates a REPORT_REQUESTED event. Totals may increase after another request, so compare the corresponding point in time and explain this behavior. Missing severity/status groups in SQL mean zero; the API explicitly includes zero-valued groups.
+Run activity verification without other clients generating records: each report call itself creates a 'Report generation' event. Totals may increase after another request, so compare the corresponding point in time and explain this behavior. Missing severity/status groups in SQL mean zero; the API explicitly includes zero-valued groups.
 
 `verify_reports.py` provides an additional live API check. Its output complements database screenshots; it does not replace them.
 

@@ -32,7 +32,7 @@ class Source:
    'incidents':[{'severity':l,'status':s} for l,s in [('Critical','Open'),('High','Under Investigation'),('Medium','Mitigated'),('Low','Resolved'),('High','Closed')]],
    'threats':[{'id':n,'threat_type':kind,'severity_level':level,'date_added':f'2026-10-01T0{n}:00:00Z'} for n,(kind,level) in enumerate([('Domain','Critical'),('IP Address','Critical'),('File Hash','High'),('Domain','Low')],1)],
    'vulnerabilities':[{'severity_level':'Critical','status':'Open'},{'severity_level':'High','status':'Closed'},{'severity_level':'Medium','status':'In Progress'}],
-   'activity':[{'id':n,'action':a,'created_at':f'2026-10-01T0{n}:00:00Z'} for n,a in enumerate(['LOGIN_SUCCESS','LOGIN_FAILED','LOGIN_SUCCESS','REPORT_REQUESTED','REPORT_REQUESTED'],1)]}
+   'activity':[{'id':n,'action':a,'created_at':f'2026-10-01T0{n}:00:00Z'} for n,a in enumerate(['Successful login','Failed login','Successful login','Report generation','Report generation'],1)]}
  def collect(self,name):return deepcopy(self.data[name]),{'source':'unit-test-fixture','count':len(self.data[name])}
 class Tests(unittest.TestCase):
  def setUp(self):
@@ -51,7 +51,7 @@ class Tests(unittest.TestCase):
   for role in ('admin','auditor','analyst','employee'):
    for kind in KINDS:
     with self.subTest(role=role,kind=kind):self.assertEqual(self.request(kind,role).status_code,200 if role in ('admin','auditor') else 403)
-  self.assertEqual(self.audit.events.count('PERMISSION_DENIED'),12)
+  self.assertEqual(self.audit.events.count('Unauthorized access attempts'),12)
  def test_auth_expiry_and_suspension(self):
   self.assertEqual(self.request('summary',None).status_code,401)
   self.assertEqual(self.client.get('/mariaelfarran/reports/summary',headers={'Authorization':'Bearer '+self.identity.token('admin',True)}).status_code,401)
@@ -66,15 +66,15 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.request('assets').json['data']['critical_assets'],1)
   self.assertEqual(self.request('vulnerabilities').json['data']['critical_vulnerabilities'],1)
   d=self.request('activity',query='?recent_limit=2&top_actions=1').json['data'];self.assertEqual((d['login_attempts'],d['failed_login_attempts']),(3,1))
-  self.assertEqual(len(d['recent_activities']),2);self.assertEqual(d['recent_activities'][0]['id'],5);self.assertEqual(d['most_performed_actions'],[{'action':'LOGIN_SUCCESS','count':2}])
+  self.assertEqual(len(d['recent_activities']),2);self.assertEqual(d['recent_activities'][0]['id'],5);self.assertEqual(d['most_performed_actions'],[{'action':'Report generation','count':2}])
  def test_empty_and_invalid_enums(self):
   self.source.data={k:[] for k in self.source.data};self.assertEqual(self.request('incidents').json['data']['by_severity'],dict.fromkeys(('Low','Medium','High','Critical'),0))
   self.source.data['incidents']=[{'severity':'Extreme','status':'Open'}];self.assertEqual(self.request('incidents').status_code,502)
  def test_login_proxy_and_audit(self):
   self.app.config['LOGIN_CALL']=lambda *a,**k:(200,{'data':{'token':'test','user':{'user_id':1}}})
-  r=self.client.post('/mariaelfarran/session/login',json={'identifier':'admin','password':'test-only'});self.assertEqual(r.status_code,200);self.assertEqual(self.audit.events[-1],'LOGIN_SUCCESS')
+  r=self.client.post('/mariaelfarran/session/login',json={'identifier':'admin','password':'test-only'});self.assertEqual(r.status_code,200);self.assertNotIn('Successful login',self.audit.events)
   self.app.config['LOGIN_CALL']=lambda *a,**k:(401,{})
-  self.assertEqual(self.client.post('/mariaelfarran/session/login',json={'identifier':'admin','password':'wrong'}).status_code,401);self.assertEqual(self.audit.events[-1],'LOGIN_FAILED')
+  self.assertEqual(self.client.post('/mariaelfarran/session/login',json={'identifier':'admin','password':'wrong'}).status_code,401);self.assertNotIn('Failed login',self.audit.events)
   self.assertEqual(self.client.post('/mariaelfarran/session/login',json={}).status_code,400)
  def test_source_normalization_and_pagination(self):
   source=HTTPDataSource()
@@ -88,7 +88,7 @@ class Tests(unittest.TestCase):
      with self.assertRaises(APIError):source.collect('users')
  def test_audit_retains_rejected_events(self):
   with self.app.app_context():
-   audit=AuditClient('http://audit.invalid',self.identity,'Security Reports',get_db)
+   audit=AuditClient('http://audit.invalid',self.identity,'Security Reports Service',get_db)
    with patch('team_shared.audit.call',return_value=(400,{})):audit.record('TEST','Unit test only')
    self.assertEqual(audit.pending(),1)
    with patch('team_shared.audit.call',return_value=(201,{})):audit.flush()
