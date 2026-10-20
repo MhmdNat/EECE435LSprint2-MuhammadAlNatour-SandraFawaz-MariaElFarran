@@ -1,4 +1,4 @@
-"""Checks for the Service 1/5 clients (Muhammad Al Natour). Run from muhammadalnatour/:
+"""Checks for the Service 1/2/5/8 clients (Muhammad Al Natour). Run from muhammadalnatour/:
 python -m unittest discover -s shared/tests -t ."""
 import sqlite3
 import unittest
@@ -6,7 +6,7 @@ from unittest import mock
 
 from flask import Flask
 
-from shared import audit
+from shared import assets, audit, notifications
 from shared.errors import APIError
 from shared.testing import FakeIdentity, issue
 
@@ -51,6 +51,66 @@ class AuditOutboxTests(unittest.TestCase):
         with mock.patch.object(audit, 'call', return_value=(400, {})):
             self.client.record('B', 'rejected')
         self.assertEqual(self.client.pending(), 0)
+
+
+class NotificationOutboxTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.db = sqlite3.connect(':memory:')
+        self.db.row_factory = sqlite3.Row
+        self.db.execute('CREATE TABLE notification_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, '
+                        "created_at TEXT NOT NULL DEFAULT 'now')")
+        self.client = notifications.NotificationClient('http://notify.invalid', FakeIdentity(), lambda: self.db)
+        self.context = self.app.app_context()
+        self.context.push()
+
+    def tearDown(self):
+        self.context.pop()
+
+    def send(self, title='Incident 1 assigned to you'):
+        return self.client.send(2, title, 'Phishing (High) is assigned to you.', 'Incident Assignment', 'High')
+
+    def test_delivered_notification_is_reported_sent(self):
+        with mock.patch.object(notifications, 'call', return_value=(201, {})) as call:
+            self.assertEqual(self.send(), 'sent')
+        self.assertEqual(call.call_args.args[:2], ('POST', 'http://notify.invalid/notifications'))
+        self.assertEqual(call.call_args.kwargs['body']['notification_type'], 'Incident Assignment')
+        self.assertEqual(call.call_args.kwargs['token'], 'service-token')
+        self.assertEqual(self.client.pending(), 0)
+
+    def test_queued_while_service8_is_down_then_delivered_in_order(self):
+        with mock.patch.object(notifications, 'call', side_effect=APIError('down', 503)):
+            self.assertEqual(self.send('first'), 'queued')
+        with mock.patch.object(notifications, 'call', return_value=(500, {})):
+            self.assertEqual(self.send('second'), 'queued')
+        with mock.patch.object(notifications, 'call', return_value=(201, {})) as call:
+            self.assertEqual(self.send('third'), 'sent')
+        self.assertEqual([c.kwargs['body']['title'] for c in call.call_args_list], ['first', 'second', 'third'])
+        self.assertEqual(self.client.pending(), 0)
+
+
+class AssetClientTests(unittest.TestCase):
+    def test_local_login_then_lookup(self):
+        client = assets.AssetClient('http://assets.invalid/mariaelfarran', FakeIdentity(), 'maria_admin', 'pw')
+        replies = [(200, {'data': {'access_token': 'local-token', 'expires_in': 3600}}), (200, {'data': {'id': 1}}),
+                   (404, {})]
+        with mock.patch.object(assets, 'call', side_effect=replies) as call:
+            self.assertTrue(client.exists(1))
+            self.assertFalse(client.exists(99))  # the cached local token is reused
+        self.assertEqual(call.call_args_list[0].args[1], 'http://assets.invalid/mariaelfarran/dev/login')
+        self.assertEqual(call.call_args_list[2].kwargs['token'], 'local-token')
+
+    def test_service1_token_without_local_credentials(self):
+        client = assets.AssetClient('http://assets.invalid/mariaelfarran', FakeIdentity())
+        with mock.patch.object(assets, 'call', return_value=(200, {})) as call:
+            self.assertTrue(client.exists(1))
+        self.assertEqual(call.call_args.kwargs['token'], 'service-token')
+
+    def test_unverifiable_asset_is_503(self):
+        client = assets.AssetClient('http://assets.invalid/mariaelfarran', FakeIdentity())
+        with mock.patch.object(assets, 'call', return_value=(401, {})), self.assertRaises(APIError) as caught:
+            client.exists(1)
+        self.assertEqual(caught.exception.code, 503)
 
 
 class IdentityTests(unittest.TestCase):

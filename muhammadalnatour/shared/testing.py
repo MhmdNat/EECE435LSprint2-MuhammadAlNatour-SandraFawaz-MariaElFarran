@@ -1,4 +1,4 @@
-"""Test doubles for Services 1 and 5 so unit tests run without the other services (Muhammad Al Natour)."""
+"""Test doubles for Services 1, 2, 5 and 8 so unit tests run without the other services (Muhammad Al Natour)."""
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -57,5 +57,32 @@ class FakeAudit:
         return [event for event in self.events if event['action'] == name]
 
 
+class FakeAssets:
+    """Service 2 stand-in: assets 1-3 exist."""
+    def __init__(self):
+        self.ids = {1, 2, 3}
+        self.available = True
+
+    def exists(self, asset_id):
+        if not self.available:
+            raise APIError('A dependent service is unavailable; try again later', 503)
+        return asset_id in self.ids
+
+
+class FakeNotifications:
+    """Service 8 stand-in: records what would be sent; 'queued' while unavailable."""
+    def __init__(self):
+        self.sent = []
+        self.available = True
+
+    def send(self, user_id, title, message, notification_type, severity):
+        if not self.available:
+            return 'queued'
+        self.sent.append({'user_id': user_id, 'title': title, 'message': message,
+                          'notification_type': notification_type, 'severity': severity})
+        return 'sent'
+
+
 def test_config(database_path):
-    return {'TESTING': True, 'DATABASE': database_path, 'IDENTITY': FakeIdentity(), 'AUDIT': FakeAudit()}
+    return {'TESTING': True, 'DATABASE': database_path, 'IDENTITY': FakeIdentity(), 'AUDIT': FakeAudit(),
+            'ASSETS': FakeAssets(), 'NOTIFICATIONS': FakeNotifications()}

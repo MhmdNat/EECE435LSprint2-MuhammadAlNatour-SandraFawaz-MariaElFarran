@@ -4,13 +4,15 @@ import os
 import sqlite3
 import sys
 import click
-from flask import Flask, g, jsonify, request
+from flask import Flask, current_app, g, jsonify, request
 from werkzeug.exceptions import HTTPException
-# The shared package (Service 1/5 clients) lives one level up, in muhammadalnatour/shared.
+# The shared package (Service 1/2/5/8 clients) lives one level up, in muhammadalnatour/shared.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from database import close_db, get_db, initialize  # noqa: E402
+from shared.assets import AssetClient  # noqa: E402
 from shared.auth import configure, log_event, roles_allowed  # noqa: E402
 from shared.errors import APIError  # noqa: E402
+from shared.notifications import NotificationClient  # noqa: E402
 from incidents import IncidentInput, IncidentRepository, check_visibility  # noqa: E402
 
 PREFIX = '/muhammadalnatour'
@@ -24,6 +26,13 @@ def create_app(config=None):
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
     configure(app, 'Incident Management', get_db)
+    if 'ASSETS' not in app.config:
+        app.config['ASSETS'] = AssetClient(
+            os.environ.get('ASSET_URL', 'http://127.0.0.1:5002/mariaelfarran'), app.config['IDENTITY'],
+            os.environ.get('ASSET_USERNAME'), os.environ.get('ASSET_PASSWORD'))
+    if 'NOTIFICATIONS' not in app.config:
+        app.config['NOTIFICATIONS'] = NotificationClient(
+            os.environ.get('NOTIFICATION_URL', 'http://127.0.0.1:5008'), app.config['IDENTITY'], get_db)
     repository = IncidentRepository()
 
     @app.cli.command('init-db')
@@ -63,6 +72,9 @@ def create_app(config=None):
     @roles_allowed('admin', 'employee')
     def create_incident():
         values = IncidentInput.parse(request.get_json()).values
+        # Assets belong to Service 2, so the affected asset is checked there before anything is stored.
+        if not current_app.config['ASSETS'].exists(values['affected_asset_id']):
+            raise APIError('Affected asset does not exist')
         incident = repository.create(values, g.user['id'])
         log_event('INCIDENT_CREATED', f"Incident {incident['id']} ({incident['severity']}) reported",
                   'Information', g.user['id'])
@@ -88,7 +100,12 @@ def create_app(config=None):
         incident, previous = repository.assign(incident_id, request.get_json())
         log_event('INCIDENT_ASSIGNED', f"Incident {incident_id} assigned to analyst "
                   f"{incident['assigned_analyst_id']} (previous: {previous})", 'Information', g.user['id'])
-        return jsonify(status='success', message='Incident assigned', data=incident)
+        # Service 8 tells the analyst; if it is down the notification is queued and the assignment still succeeds.
+        delivery = current_app.config['NOTIFICATIONS'].send(
+            incident['assigned_analyst_id'], f"Incident {incident_id} assigned to you",
+            f"{incident['title']} ({incident['severity']}, {incident['category']}) is assigned to you for investigation.",
+            'Incident Assignment', incident['severity'])
+        return jsonify(status='success', message='Incident assigned', data=incident, notification=delivery)
 
     @app.put(PREFIX + '/incidents/<int:incident_id>/status')
     @roles_allowed('admin', 'analyst')

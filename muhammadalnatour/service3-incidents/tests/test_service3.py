@@ -115,6 +115,25 @@ class Service3Tests(unittest.TestCase):
         self.assertEqual(self.call('GET', f'/incidents/{injection}').json['data']['title'],
                          "x'); DROP TABLE incidents; --")
 
+    def test_affected_asset_must_exist_in_service2(self):
+        response = self.call('POST', json={**INCIDENT, 'affected_asset_id': 99})
+        self.assertEqual((response.status_code, response.json['message']), (400, 'Affected asset does not exist'))
+        self.app.config['ASSETS'].available = False
+        self.assertEqual(self.call('POST', json=INCIDENT).status_code, 503)
+        self.assertEqual(self.call('GET').json['count'], 0)  # nothing stored when the asset cannot be checked
+
+    def test_assignment_notifies_the_analyst(self):
+        incident_id = self.create()
+        response = self.call('PUT', f'/incidents/{incident_id}/assign', json={'analyst_id': 2})
+        self.assertEqual((response.status_code, response.json['notification']), (200, 'sent'))
+        sent = self.app.config['NOTIFICATIONS'].sent
+        self.assertEqual([(n['user_id'], n['notification_type'], n['severity']) for n in sent],
+                         [(2, 'Incident Assignment', 'High')])
+        self.app.config['NOTIFICATIONS'].available = False
+        response = self.call('PUT', f'/incidents/{incident_id}/assign', json={'analyst_id': 5})
+        self.assertEqual((response.status_code, response.json['notification']), (200, 'queued'))
+        self.assertEqual(response.json['data']['assigned_analyst_id'], 5)  # assignment kept although Service 8 is down
+
     def test_authentication_and_not_found(self):
         self.assertEqual(self.call('GET', role=None).status_code, 401)
         self.assertEqual(self.client.get(PREFIX + '/incidents', headers={'Authorization': 'Bearer fake'}).status_code, 401)
