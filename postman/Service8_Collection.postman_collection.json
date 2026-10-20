@@ -1,0 +1,2167 @@
+{
+  "info": {
+    "name": "Service 8 - Notification and Alert Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Student: Sandra Fawaz. Run top to bottom against Services 1, 5 and 8."
+  },
+  "item": [
+    {
+      "name": "00 Setup (no screenshots)",
+      "item": [
+        {
+          "name": "S8-S0-1 - Log in as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "pm.test(\"Token captured\", function(){ pm.expect(d.token||d.access_token).to.exist; });",
+                  "pm.environment.set(\"token_admin\", String(d.token||d.access_token));",
+                  "var v=(d.user_id||d.id||(d.user&&(d.user.user_id||d.user.id))); pm.test(\"admin_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"admin_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/login",
+            "description": "Expected status: 200\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-1.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_username}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-2 - Log in as Regular employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "pm.test(\"Token captured\", function(){ pm.expect(d.token||d.access_token).to.exist; });",
+                  "pm.environment.set(\"token_regular\", String(d.token||d.access_token));",
+                  "var v=(d.user_id||d.id||(d.user&&(d.user.user_id||d.user.id))); pm.test(\"employee_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"employee_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/login",
+            "description": "Expected status: 200\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-2.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{employee_username}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-3 - Log in as Analyst",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "pm.test(\"Token captured\", function(){ pm.expect(d.token||d.access_token).to.exist; });",
+                  "pm.environment.set(\"token_analyst\", String(d.token||d.access_token));",
+                  "var v=(d.user_id||d.id||(d.user&&(d.user.user_id||d.user.id))); pm.test(\"analyst_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"analyst_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/login",
+            "description": "Expected status: 200\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-3.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{analyst_username}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-4 - Log in as Auditor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "pm.test(\"Token captured\", function(){ pm.expect(d.token||d.access_token).to.exist; });",
+                  "pm.environment.set(\"token_auditor\", String(d.token||d.access_token));",
+                  "var v=(d.user_id||d.id||(d.user&&(d.user.user_id||d.user.id))); pm.test(\"auditor_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"auditor_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/login",
+            "description": "Expected status: 200\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-4.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{auditor_username}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-5 - Create notification for the Analyst as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var v=(d.notification_id||d.id||(d.notification&&(d.notification.notification_id||d.notification.id))); pm.test(\"analyst_notification_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"analyst_notification_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 201\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-5.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{analyst_id}},\n  \"title\": \"Analyst alert\",\n  \"message\": \"Review this notification.\",\n  \"notification_type\": \"System Notification\",\n  \"severity\": \"Medium\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-6 - Create dedicated notification for deletion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var v=(d.notification_id||d.id||(d.notification&&(d.notification.notification_id||d.notification.id))); pm.test(\"delete_notification_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"delete_notification_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 201\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-6.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Delete me\",\n  \"message\": \"Review this notification.\",\n  \"notification_type\": \"Vulnerability Alert\",\n  \"severity\": \"Low\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-7 - Register a unique recipient through Service 1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"recipient_username\", \"notification_recipient_\" + Date.now());",
+                  "pm.environment.set(\"recipient_email\", pm.environment.get(\"recipient_username\") + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var v=(d.user_id||d.id||(d.user&&(d.user.user_id||d.user.id))); pm.test(\"recipient_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"recipient_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/register",
+            "description": "Expected status: 201\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-7.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Notification Recipient\",\n  \"username\": \"{{recipient_username}}\",\n  \"email\": \"{{recipient_email}}\",\n  \"department\": \"Security\",\n  \"role\": \"Regular Employee/User\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-S0-8 - Create notification for the recipient as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var v=(d.notification_id||d.id||(d.notification&&(d.notification.notification_id||d.notification.id))); pm.test(\"linked_notification_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"linked_notification_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 201\nExpected message: (none)\nSource: Service 8 test plan (implementation report, section D), test S0-8.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{recipient_id}},\n  \"title\": \"Recipient alert\",\n  \"message\": \"Review this notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"Medium\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Positive",
+      "item": [
+        {
+          "name": "S8-T01 - Create Security Alert notification as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var v=(d.notification_id||d.id||(d.notification&&(d.notification.notification_id||d.notification.id))); pm.test(\"employee_notification_id captured\", function(){ pm.expect(v).to.exist; }); pm.environment.set(\"employee_notification_id\", String(v));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 201\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T01.\nDB Browser check (read-only): PRAGMA table_info(notifications); PRAGMA foreign_key_list(notifications);  then  SELECT rowid, * FROM notifications WHERE rowid = <employee_notification_id>;",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-T01b - Create Incident Assignment notification with Critical severity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 201\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T01b.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Incident assigned\",\n  \"message\": \"You have been assigned an incident.\",\n  \"notification_type\": \"Incident Assignment\",\n  \"severity\": \"Critical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-T02a - Retrieve employee notifications as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/{{employee_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T02a.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T02b - Retrieve employee notifications as Auditor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/{{employee_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T02b.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_auditor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T02c - Retrieve employee notifications as Regular employee (own)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/{{employee_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T02c.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T03a - Retrieve one notification as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T03a.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T03c - Retrieve own notification as Regular employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T03c.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T04 - Mark notification as read as Regular employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var n=Array.isArray(d)?d[0]:(d.notification||d);",
+                  "pm.test(\"Status is Read\", function(){ pm.expect(n.status).to.eql(\"Read\"); });",
+                  "pm.test(\"Read date set\", function(){ pm.expect(n.read_date).to.exist; pm.expect(n.read_date).to.not.equal(null); });",
+                  "pm.environment.set(\"read_date\", String(n.read_date));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}/read",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T04.\nDB Browser check (read-only): run BEFORE and AFTER this request: SELECT rowid, * FROM notifications WHERE rowid = <employee_notification_id>;  -- Unread/NULL read date becomes Read/UTC date",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T05 - Mark notification as read again keeps read date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var n=Array.isArray(d)?d[0]:(d.notification||d);",
+                  "pm.test(\"Read date unchanged\", function(){ pm.expect(String(n.read_date)).to.eql(pm.environment.get(\"read_date\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}/read",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T05.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T06 - Analyst marks own notification as read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{analyst_notification_id}}/read",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T06.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T08a - Search with no filters as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T08a.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T08c - Search with no filters as Analyst returns only own records",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Every record belongs to the analyst\", function(){ pm.expect(arr.length).to.be.above(0); arr.forEach(function(r){ pm.expect(String(r.user_id)).to.eql(pm.environment.get(\"analyst_id\")); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T08c.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T10b - Search by notification_type Security Alert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?notification_type=Security Alert",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T10b.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T10c - Search by severity High",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?severity=High",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T10c.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T10d - Search by status Read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?status=Read",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T10d.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T11 - Combined AND search by user, type, severity and status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?user_id={{employee_id}}&notification_type=Security Alert&severity=High&status=Read",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T11.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-T09 - Delete notification as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{delete_notification_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test T09.\nDB Browser check (read-only): SELECT * FROM notifications WHERE rowid = <delete_notification_id>;  -- expect 0 rows",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Authentication",
+      "item": [
+        {
+          "name": "S8-A01 - Create notification without a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 401\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test A01.\nDB Browser check (read-only): SELECT * FROM logs WHERE related_service LIKE 'Notification%' ORDER BY 1 DESC;",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-A02 - Retrieve notifications by user with an invalid token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/{{employee_id}}",
+            "description": "Expected status: 401\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test A02.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-A05 - Log in with an inactive account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });",
+                  "pm.test(\"Message is Account is inactive or suspended\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"Account is inactive or suspended\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/login",
+            "description": "Expected status: 403\nExpected message: Account is inactive or suspended\nSource: Service 8 test plan (implementation report, section D), test A05.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{inactive_username}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-A06 - Log in with a suspended account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });",
+                  "pm.test(\"Message is Account is inactive or suspended\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"Account is inactive or suspended\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s1}}/users/login",
+            "description": "Expected status: 403\nExpected message: Account is inactive or suspended\nSource: Service 8 test plan (implementation report, section D), test A06.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{suspended_username}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Permission",
+      "item": [
+        {
+          "name": "S8-P01 - Analyst cannot create a notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P01.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-P02 - Regular employee cannot create a notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P02.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-P04 - Auditor cannot mark a notification as read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}/read",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P04.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_auditor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P05 - Regular employee cannot search notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P05.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P06 - Analyst cannot delete a notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P06.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P07 - Regular employee cannot delete a notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P07.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P08 - Auditor cannot delete a notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{employee_notification_id}}",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P08.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_auditor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P09 - Analyst cannot retrieve another user's notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/{{employee_id}}",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P09.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P12 - Regular employee cannot retrieve another user's notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{analyst_notification_id}}",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P12.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_regular}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-P15 - Analyst cannot search another user's notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", function(){ pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?user_id={{employee_id}}",
+            "description": "Expected status: 403\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test P15.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_analyst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Validation",
+      "item": [
+        {
+          "name": "S8-V02 - Create notification with missing user_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Message is user_id is required\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"user_id is required\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 400\nExpected message: user_id is required\nSource: Service 8 test plan (implementation report, section D), test V02.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-V01 - Create notification with an empty title",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 400\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V01.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-V04 - Create notification with unknown notification_type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 400\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V04.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Unknown\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-V06 - Create notification with invalid severity Warning",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 400\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V06.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"Warning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-V08 - Create notification with malformed JSON body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 400\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V08.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{broken",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-V11 - Create notification with an unexpected status field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 400\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V11.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\",\n  \"status\": \"Read\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-V19 - Search with invalid status Archived",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?status=Archived",
+            "description": "Expected status: 400\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V19.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-V24 - Create notification with SQL injection text stored literally",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function(){ pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 201\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test V24.\nDB Browser check (read-only): SELECT * FROM notifications WHERE title LIKE '%DROP TABLE%';  -- text stored literally, table intact",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employee_id}},\n  \"title\": \"'; DROP TABLE notifications; --\",\n  \"message\": \"'; DROP TABLE notifications; --\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Resource",
+      "item": [
+        {
+          "name": "S8-R01 - Retrieve a non-existent notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function(){ pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/999999",
+            "description": "Expected status: 404\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test R01.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-R03 - Delete a non-existent notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function(){ pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/999999",
+            "description": "Expected status: 404\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test R03.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-R04 - Retrieve notifications for a non-existent user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function(){ pm.response.to.have.status(404); });",
+                  "pm.test(\"Message is User not found\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"User not found\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/999999",
+            "description": "Expected status: 404\nExpected message: User not found\nSource: Service 8 test plan (implementation report, section D), test R04.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-R05 - Create notification for a non-existent user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function(){ pm.response.to.have.status(404); });",
+                  "pm.test(\"Message is User not found\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"User not found\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url_s8}}/notifications",
+            "description": "Expected status: 404\nExpected message: User not found\nSource: Service 8 test plan (implementation report, section D), test R05.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 999999,\n  \"title\": \"Security alert\",\n  \"message\": \"Review this security notification.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S8-R06 - Search for a non-existent user returns empty array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is an empty array\", function(){ pm.expect(arr).to.be.an(\"array\").that.is.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/search?user_id=999999",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test R06.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-R07 - Retrieve notification with a non-numeric ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Message is Invalid notification ID\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"Invalid notification ID\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/abc",
+            "description": "Expected status: 400\nExpected message: Invalid notification ID\nSource: Service 8 test plan (implementation report, section D), test R07.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Integration and Audit",
+      "item": [
+        {
+          "name": "S8-D02 - Retrieve notifications for an existing user with none",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is an empty array\", function(){ pm.expect(arr).to.be.an(\"array\").that.is.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/user/{{auditor_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test D02.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-D08 - Delete user with notifications is blocked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", function(){ pm.response.to.have.status(409); });",
+                  "pm.test(\"Message is User has related records and cannot be deleted\", function(){ var j=pm.response.json(); pm.expect(String(j.message||j.error||\"\")).to.include(\"User has related records and cannot be deleted\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s1}}/users/{{recipient_id}}",
+            "description": "Expected status: 409\nExpected message: User has related records and cannot be deleted\nSource: Service 8 test plan (implementation report, section D), test D08.\nDB Browser check (read-only): SELECT * FROM notifications WHERE rowid = <linked_notification_id>;  -- row exists, blocks user deletion",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-D09a - Delete the recipient's linked notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s8}}/notifications/{{linked_notification_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test D09a.\nDB Browser check: not required for this request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-D09b - Delete the recipient after the notification is removed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url_s1}}/users/{{recipient_id}}",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test D09b.\nDB Browser check (read-only): SELECT * FROM users WHERE username = '<recipient_username>';  -- expect 0 rows",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S8-D11 - Search Service 5 logs for Service 8 events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "var j=pm.response.json(); var d=j.data!==undefined?j.data:j;",
+                  "var arr=Array.isArray(d)?d:(d.notifications||d.results||d.items||[]);",
+                  "pm.test(\"Result is non-empty\", function(){ pm.expect(arr.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url_s5}}/logs/search?related_service=Notification%20and%20Alert%20Management%20Service",
+            "description": "Expected status: 200\nExpected message: (plan message not available to me; status asserted only)\nSource: Service 8 test plan (implementation report, section D), test D11.\nDB Browser check (read-only): SELECT * FROM logs WHERE related_service LIKE 'Notification%' ORDER BY 1 DESC;",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
