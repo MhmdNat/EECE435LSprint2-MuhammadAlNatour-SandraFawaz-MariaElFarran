@@ -31,6 +31,15 @@ class NotificationClient:
         still_queued = db.execute('SELECT 1 FROM notification_outbox WHERE id = ?', (row_id,)).fetchone()
         return 'queued' if still_queued else 'sent'
 
+    def send_to_role(self, role_key, title, message, notification_type, severity):
+        """Send one alert to every Active user with a role. Never fails the request that triggered it."""
+        try:
+            users = self.identity.active_users(role_key)
+        except APIError:
+            current_app.logger.warning('Could not list %s users; %s not sent', role_key, notification_type)
+            return []
+        return [self.send(user['id'], title, message, notification_type, severity) for user in users]
+
     def flush(self):
         db = self.get_db()
         for row in db.execute('SELECT id, payload FROM notification_outbox ORDER BY id').fetchall():

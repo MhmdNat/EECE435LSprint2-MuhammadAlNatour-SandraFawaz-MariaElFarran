@@ -36,6 +36,16 @@ class ThreatTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.json)
         return response.json['data']['id']
 
+    def test_high_and_critical_threats_alert_analysts(self):
+        sent = self.app.config['NOTIFICATIONS'].sent
+        response = self.call('POST', json=THREAT)
+        self.assertEqual(response.json['alerts_sent'], 2)
+        self.assertEqual({(n['user_id'], n['notification_type'], n['severity']) for n in sent},
+                         {(2, 'Threat Alert', 'High'), (5, 'Threat Alert', 'High')})
+        response = self.call('POST', json={**THREAT, 'threat_value': '10.0.0.9', 'severity': 'Low'})
+        self.assertEqual(response.json['alerts_sent'], 0)
+        self.assertEqual(len(sent), 2)
+
     def test_crud_and_audit(self):
         threat_id = self.create()
         self.assertEqual(self.call('GET').json['count'], 1)

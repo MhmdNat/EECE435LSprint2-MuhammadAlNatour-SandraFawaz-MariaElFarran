@@ -89,6 +89,19 @@ class NotificationOutboxTests(unittest.TestCase):
         self.assertEqual(self.client.pending(), 0)
 
 
+    def test_alert_goes_to_every_active_analyst(self):
+        with mock.patch.object(notifications, 'call', return_value=(201, {})) as call:
+            result = self.client.send_to_role('analyst', 'Critical threat', 'Details', 'Threat Alert', 'Critical')
+        self.assertEqual(result, ['sent', 'sent'])
+        self.assertEqual(sorted(c.kwargs['body']['user_id'] for c in call.call_args_list), [2, 5])
+
+    def test_alert_skipped_when_service1_cannot_list_users(self):
+        self.client.identity._get = lambda path: (500, {})
+        with mock.patch.object(notifications, 'call') as call:
+            self.assertEqual(self.client.send_to_role('analyst', 't', 'm', 'Threat Alert', 'High'), [])
+        call.assert_not_called()
+
+
 class AssetClientTests(unittest.TestCase):
     def test_local_login_then_lookup(self):
         client = assets.AssetClient('http://assets.invalid/mariaelfarran', FakeIdentity(), 'maria_admin', 'pw')

@@ -69,6 +69,14 @@ class IdentityClient:
             raise APIError('Account is inactive or suspended', 403)
         return user
 
+    def active_users(self, role_key):
+        """Active users holding a role (short key such as 'analyst')."""
+        status, body = self._get('/users')
+        if status != 200:
+            raise APIError('Identity service could not list users', 503)
+        return [user for user in map(public_user, body['data'])
+                if user['role'] == role_key and user['account_status'] == 'Active']
+
     def get_user(self, user_id):
         """Look up any user by ID; None if it does not exist."""
         status, body = self._get('/users')

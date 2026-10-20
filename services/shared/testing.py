@@ -82,6 +82,11 @@ class FakeNotifications:
                           'notification_type': notification_type, 'severity': severity})
         return 'sent'
 
+    def send_to_role(self, role_key, title, message, notification_type, severity):
+        analysts = [2, 5]  # seed_analyst and seed_analyst2 (seed_suspended is not Active)
+        assert role_key == 'analyst'
+        return [self.send(uid, title, message, notification_type, severity) for uid in analysts]
+
 
 def test_config(database_path):
     return {'TESTING': True, 'DATABASE': database_path, 'IDENTITY': FakeIdentity(), 'AUDIT': FakeAudit(),

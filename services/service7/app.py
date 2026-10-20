@@ -5,12 +5,15 @@ from werkzeug.exceptions import HTTPException
 from auth import RELATED_SERVICE,configure,log_event,roles_allowed
 from vulnerabilities import APIError,AssetClient,VulnerabilityInput,VulnerabilityRepository
 from database import close_db,initialize,get_db
+from shared.notifications import NotificationClient
 PREFIX='/mariaelfarran'
 
 def create_app(config=None):
     app=Flask(__name__,static_folder=None)
     app.config.update(DATABASE=os.environ.get('SECURITY_DATABASE',str(Path(__file__).resolve().parent.parent/'service2/instance/assets.sqlite3')),ASSET_BASE_URL=os.environ.get('ASSET_BASE_URL','http://127.0.0.1:5002'),ASSET_CLIENT=AssetClient(),MAX_CONTENT_LENGTH=16384)
     app.config.update(config or {});app.teardown_appcontext(close_db);configure(app,RELATED_SERVICE,get_db);repo=VulnerabilityRepository()
+    if 'NOTIFICATIONS' not in app.config:
+        app.config['NOTIFICATIONS']=NotificationClient(os.environ.get('NOTIFICATION_URL','http://127.0.0.1:5008'),app.config['IDENTITY'],get_db)
     @app.cli.command('init-db')
     def init_command():
         initialize();click.echo('Service 7 tables ready; existing Service 2 records preserved.')
@@ -31,7 +34,12 @@ def create_app(config=None):
     def create():
         values=VulnerabilityInput.parse(request.get_json()).values;result=repo.create(values,g.user['id'])
         log_event('Vulnerability creation',f"Vulnerability {result['id']} ({result['cve_identifier']}) created",'Information',g.user['id'])
-        response=jsonify(status='success',message='Vulnerability created',data=result)
+        alerts=[]
+        if result['severity_level'] in ('High','Critical'):
+            # Service 8 alerts every active analyst; queued if Service 8 is down, the record is still saved.
+            alerts=app.config['NOTIFICATIONS'].send_to_role('analyst',f"{result['severity_level']} vulnerability {result['cve_identifier']}",
+                f"{result['title']} on asset {result['affected_asset_id']} (CVSS {result['cvss_score']}).",'Vulnerability Alert',result['severity_level'])
+        response=jsonify(status='success',message='Vulnerability created',data=result,alerts_sent=len(alerts))
         response.headers['Location']=f"{PREFIX}/vulnerabilities/{result['id']}";return response,201
     @app.get(PREFIX+'/vulnerabilities')
     @roles_allowed('admin','analyst','auditor')

@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from database import close_db, get_db, initialize  # noqa: E402
 from shared.auth import configure, log_event, roles_allowed  # noqa: E402
 from shared.errors import APIError  # noqa: E402
+from shared.notifications import NotificationClient  # noqa: E402
 from threats import ThreatInput, ThreatRepository  # noqa: E402
 
 PREFIX = '/muhammadalnatour'
@@ -24,6 +25,9 @@ def create_app(config=None):
     Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
     configure(app, 'Threat Intelligence Service', get_db)
+    if 'NOTIFICATIONS' not in app.config:
+        app.config['NOTIFICATIONS'] = NotificationClient(
+            os.environ.get('NOTIFICATION_URL', 'http://127.0.0.1:5008'), app.config['IDENTITY'], get_db)
     repository = ThreatRepository()
 
     @app.cli.command('init-db')
@@ -55,7 +59,14 @@ def create_app(config=None):
         threat = repository.create(ThreatInput.parse(request.get_json()).values, g.user['id'])
         log_event('Threat creation', f"{threat['threat_type']} indicator {threat['id']} ({threat['severity']}) added",
                   'Information', g.user['id'])
-        response = jsonify(status='success', message='Threat indicator created', data=threat)
+        alerts = []
+        if threat['severity'] in ('High', 'Critical'):
+            # Service 8 alerts every active analyst; queued if Service 8 is down, the threat is still saved.
+            alerts = app.config['NOTIFICATIONS'].send_to_role(
+                'analyst', f"{threat['severity']} threat indicator added",
+                f"{threat['threat_type']} {threat['threat_value']} (source: {threat['source']}). {threat['description']}",
+                'Threat Alert', threat['severity'])
+        response = jsonify(status='success', message='Threat indicator created', data=threat, alerts_sent=len(alerts))
         response.headers['Location'] = f"{PREFIX}/threats/{threat['id']}"
         return response, 201
 

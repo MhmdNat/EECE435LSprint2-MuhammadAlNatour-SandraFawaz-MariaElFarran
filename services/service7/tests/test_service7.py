@@ -79,6 +79,14 @@ class Tests(unittest.TestCase):
                           ('Unauthorized access attempts', 'Warning', IDS['auditor']),
                           ('Vulnerability deletion', 'Warning', IDS['admin'])])
 
+    def test_high_and_critical_vulnerabilities_alert_analysts(self):
+        sent = self.app.config['NOTIFICATIONS'].sent
+        self.assertEqual(self.call('POST', json=R).json['alerts_sent'], 2)
+        self.assertEqual({(n['user_id'], n['notification_type']) for n in sent},
+                         {(2, 'Vulnerability Alert'), (5, 'Vulnerability Alert')})
+        low = {**R, 'cve_identifier': 'CVE-2026-10002', 'severity_level': 'Low', 'cvss_score': 2.0}
+        self.assertEqual(self.call('POST', json=low).json['alerts_sent'], 0)
+
     def test_role_matrix(self):
         n = self.create()
         for role in self.tokens:
