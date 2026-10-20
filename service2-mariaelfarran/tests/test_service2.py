@@ -12,6 +12,7 @@ import jwt
 from app import PREFIX, create_app
 from auth import digest, seed_demo_users
 from database import get_db, initialize
+from service5_audit import Service5Audit
 
 PASSWORD = 'Temporary-test-password-42!'
 ASSET = dict(asset_name='Finance Server', asset_type='Server', ip_address='192.168.1.10',
@@ -95,7 +96,7 @@ class JWTChecks:
                 self.assert_error(response, 401, 'A valid Bearer token is required')
                 with self.app.app_context():
                     row = get_db().execute('SELECT action,user_id FROM logs ORDER BY id DESC LIMIT 1').fetchone()
-                    self.assertEqual(tuple(row), ('AUTHENTICATION_DENIED', None))
+                    self.assertEqual(tuple(row), ('Unauthorized access attempts', None))
 
     def test_current_identity_role_username_and_existence(self):
         self.update_identity('UPDATE users SET role=? WHERE user_id=?',
@@ -104,7 +105,7 @@ class JWTChecks:
                           'User does not have permission to perform this operation')
         with self.app.app_context():
             row = get_db().execute('SELECT action,user_id FROM logs ORDER BY id DESC LIMIT 1').fetchone()
-            self.assertEqual(tuple(row), ('PERMISSION_DENIED', self.identity_ids['admin']))
+            self.assertEqual(tuple(row), ('Unauthorized access attempts', self.identity_ids['admin']))
         self.update_identity('UPDATE users SET role=? WHERE user_id=?',
                              ('Security Administrator', self.identity_ids['employee']))
         self.assertEqual(self.call('GET', role='employee').status_code, 200)
@@ -121,7 +122,7 @@ class JWTChecks:
             self.assert_error(self.call('GET'), 403, 'Account is inactive or suspended')
             with self.app.app_context():
                 row = get_db().execute('SELECT action,user_id FROM logs ORDER BY id DESC LIMIT 1').fetchone()
-                self.assertEqual(tuple(row), ('AUTHENTICATION_DENIED', self.identity_ids['admin']))
+                self.assertEqual(tuple(row), ('Unauthorized access attempts', self.identity_ids['admin']))
 
     def test_local_id_collision_does_not_grant_permissions(self):
         self.update_identity('UPDATE users SET user_id=?,role=? WHERE user_id=?',
@@ -227,6 +228,17 @@ class Service2Tests(JWTChecks, unittest.TestCase):
         self.assertEqual([row['action'] for row in history], ['CREATE', 'UPDATE', 'DELETE'])
         self.assertEqual([row['user_id'] for row in history], [self.identity_ids['admin']] * 3)
 
+    def test_changes_and_denials_reach_service5(self):
+        self.app.config['AUDIT'] = audit = FakeAudit()
+        asset_id = self.create()
+        self.call('PUT', f'/assets/{asset_id}', json={'status': 'Inactive'})
+        self.call('DELETE', f'/assets/{asset_id}', role='analyst')
+        self.call('DELETE', f'/assets/{asset_id}')
+        admin, analyst = self.identity_ids['admin'], self.identity_ids['analyst']
+        self.assertEqual(audit.events, [('Asset creation', 'Information', admin), ('Asset update', 'Information', admin),
+                                        ('Unauthorized access attempts', 'Warning', analyst),
+                                        ('Asset deletion', 'Warning', admin)])
+
     def test_role_permission_matrix(self):
         asset_id = self.create()
         reads = [('GET', '/assets', {'admin', 'auditor'}),
@@ -243,7 +255,7 @@ class Service2Tests(JWTChecks, unittest.TestCase):
             self.assertEqual(self.call('DELETE', f'/assets/{asset_id}', role).status_code, 403)
         self.assertEqual(self.call('GET', f'/assets/{asset_id}').status_code, 200)
         with self.app.app_context():
-            self.assertGreater(get_db().execute("SELECT count(*) FROM logs WHERE action='PERMISSION_DENIED'").fetchone()[0], 0)
+            self.assertGreater(get_db().execute("SELECT count(*) FROM logs WHERE action='Unauthorized access attempts'").fetchone()[0], 0)
             with self.assertRaises(sqlite3.IntegrityError):
                 get_db().execute("UPDATE logs SET description='changed'")
 
@@ -332,6 +344,62 @@ class Service2Tests(JWTChecks, unittest.TestCase):
         self.assertEqual(self.call('GET', '/assets/not-an-id').status_code, 404)
         self.assertEqual(self.call('PUT', f'/assets/{asset_id}', json={'status': 'Broken'}).status_code, 400)
         self.assertEqual(self.call('GET', f'/assets/{asset_id}').json['data']['status'], 'Active')
+
+
+class FakeAudit:
+    def __init__(self):
+        self.events = []
+
+    def record(self, db, action, description, severity='Warning', user_id=None):
+        self.events.append((action, severity, user_id))
+
+
+class Service5AuditTests(unittest.TestCase):
+    """The forwarder keeps events in audit_outbox until Service 5 accepts them."""
+    def setUp(self):
+        self.app = create_app({'TESTING': True})
+        self.db = sqlite3.connect(':memory:')
+        self.db.row_factory = sqlite3.Row
+        self.audit = Service5Audit('Asset Management Service', 'http://identity.invalid', 'http://audit.invalid',
+                                   'svc_test', 'test-only-password')
+        self.token = jwt.encode({'exp': int(time.time()) + 3600}, 'x' * 32, algorithm='HS256')
+
+    def tearDown(self):
+        self.db.close()
+
+    def outbox(self):
+        return self.db.execute('SELECT count(*) FROM audit_outbox').fetchone()[0]
+
+    def test_event_delivered_with_service_account(self):
+        def fake_call(method, url, token=None, body=None, timeout=3):
+            if url.endswith('/users/login'):
+                return 200, {'data': {'token': self.token}}
+            sent.append((url, token, body))
+            return 201, {}
+        sent = []
+        with self.app.app_context(), patch('service5_audit.call', fake_call):
+            self.audit.record(self.db, 'Unauthorized access attempts', 'GET /x', 'Warning', 7)
+        self.assertEqual(self.outbox(), 0)
+        self.assertEqual(sent, [('http://audit.invalid/logs', self.token, {
+            'user_id': 7, 'action': 'Unauthorized access attempts', 'description': 'GET /x',
+            'severity': 'Warning', 'related_service': 'Asset Management Service'})])
+
+    def test_event_queued_while_service5_down_then_retried(self):
+        with self.app.app_context():
+            with patch('service5_audit.call', return_value=None):
+                self.audit.record(self.db, 'Failed login', 'Local login rejected')
+            self.assertEqual(self.outbox(), 1)
+            replies = iter([(200, {'data': {'token': self.token}}), (201, {}), (201, {})])
+            with patch('service5_audit.call', lambda *a, **k: next(replies)):
+                self.audit.record(self.db, 'Failed login', 'Local login rejected')
+        self.assertEqual(self.outbox(), 0)
+
+    def test_no_service_account_keeps_events_queued(self):
+        audit = Service5Audit('Asset Management Service', 'http://identity.invalid', 'http://audit.invalid', '', '')
+        with self.app.app_context(), patch('service5_audit.call') as call:
+            audit.record(self.db, 'Failed login', 'Local login rejected')
+        call.assert_not_called()
+        self.assertEqual(self.outbox(), 1)
 
 
 if __name__ == '__main__':

@@ -49,3 +49,6 @@ CREATE TABLE IF NOT EXISTS logs (
 );
 CREATE TRIGGER IF NOT EXISTS logs_no_update BEFORE UPDATE ON logs
 BEGIN SELECT RAISE(ABORT, 'Audit records cannot be modified'); END;
+-- Events waiting to be delivered to Service 5 (POST /logs); see service5_audit.py.
+CREATE TABLE IF NOT EXISTS audit_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));

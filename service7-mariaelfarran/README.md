@@ -50,7 +50,7 @@ Base URL: `http://127.0.0.1:5007/mariaelfarran`.
 | DELETE `/vulnerabilities/{id}` | Administrator | 200 |
 | GET `/vulnerabilities/{id}/history` | Administrator, Analyst, Auditor | 200 |
 
-Employees have no access to vulnerability APIs. Auditors cannot modify data; analysts cannot create/delete vulnerabilities. Denied operations are written to the shared `logs` table with `related_service='Vulnerability Management'`. Login is a local development adapter pending team Service 1 integration, and local logging still requires integration with the team's audit service API.
+Employees have no access to vulnerability APIs. Auditors cannot modify data; analysts cannot create/delete vulnerabilities. Protected routes accept Service 1 tokens. Audit events (vulnerability creation, update and deletion, and every denied request as `Unauthorized access attempts`) are kept in the local `logs` table and also sent to Service 5 (`POST /logs`) through `service5_audit.py`. Events wait in `audit_outbox` until Service 5 accepts them. Set `SERVICE_USERNAME` / `SERVICE_PASSWORD` to a Service 1 administrator account (the service account); `IDENTITY_URL` and `AUDIT_URL` default to `http://127.0.0.1:5001` and `http://127.0.0.1:5005`. The related service is `Vulnerability Management Service`.
 
 ## Request and response formats
 
@@ -142,7 +142,7 @@ Then run SQL statements separately:
 PRAGMA foreign_key_list(vulnerabilities);
 SELECT id,title,cve_identifier,cvss_score,severity_level,affected_asset_id,status,resolution_date FROM vulnerabilities;
 SELECT vulnerability_id,actor_id,action,created_at FROM vulnerability_history;
-SELECT user_id,action,description,related_service FROM logs WHERE related_service='Vulnerability Management';
+SELECT user_id,action,description,related_service FROM logs WHERE related_service='Vulnerability Management Service';
 ```
 
 Screenshot the query and actual rows. Caption every screenshot with **Maria El Farran — [API/database action and what it proves]**. Capture inserts before deletion, the before/after update, all four filters, skipped transition rejection, each lifecycle stage, automatic resolution timestamp, permission denials and successful deletion. Current screenshots/captions are delivered separately after actual execution. Do not screenshot authentication sessions/password hashes. No database file is bundled because it contains credentials/sessions.

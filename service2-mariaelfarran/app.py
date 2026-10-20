@@ -6,7 +6,7 @@ import click
 from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import HTTPException
 from assets import APIError, AssetInput, AssetRepository
-from auth import login, roles_allowed, seed_demo_users
+from auth import log_event, login, roles_allowed, seed_demo_users
 from database import close_db, get_db, initialize
 
 PREFIX = '/mariaelfarran'
@@ -62,6 +62,7 @@ def create_app(config=None):
     def create_asset():
         data = AssetInput.parse(request.get_json()).values
         asset = repository.create(data, g.user['id'])
+        log_event('Asset creation', f"Asset {asset['id']} '{asset['asset_name']}' created", 'Information', g.user['id'])
         response = jsonify(status='success', message='Asset created', data=asset)
         response.headers['Location'] = f"{PREFIX}/assets/{asset['id']}"
         return response, 201
@@ -90,13 +91,15 @@ def create_app(config=None):
     def update_asset(asset_id):
         repository.get(asset_id)
         data = AssetInput.parse(request.get_json(), partial=True).values
-        return jsonify(status='success', message='Asset updated',
-                       data=repository.update(asset_id, data, g.user['id']))
+        asset = repository.update(asset_id, data, g.user['id'])
+        log_event('Asset update', f"Asset {asset_id} updated ({', '.join(sorted(data))})", 'Information', g.user['id'])
+        return jsonify(status='success', message='Asset updated', data=asset)
 
     @app.delete(PREFIX + '/assets/<int:asset_id>')
     @roles_allowed('admin')
     def delete_asset(asset_id):
         repository.delete(asset_id, g.user['id'])
+        log_event('Asset deletion', f'Asset {asset_id} deleted', 'Warning', g.user['id'])
         return jsonify(status='success', message='Asset deleted', deleted_id=asset_id)
 
     @app.get(PREFIX + '/assets/<int:asset_id>/history')
