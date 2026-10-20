@@ -29,8 +29,7 @@ def create_app(config=None):
     configure(app, 'Incident Management Service', get_db)
     if 'ASSETS' not in app.config:
         app.config['ASSETS'] = AssetClient(
-            os.environ.get('ASSET_URL', 'http://127.0.0.1:5002/mariaelfarran'), app.config['IDENTITY'],
-            os.environ.get('ASSET_USERNAME'), os.environ.get('ASSET_PASSWORD'))
+            os.environ.get('ASSET_URL', 'http://127.0.0.1:5002/mariaelfarran'), app.config['IDENTITY'])
     if 'NOTIFICATIONS' not in app.config:
         app.config['NOTIFICATIONS'] = NotificationClient(
             os.environ.get('NOTIFICATION_URL', 'http://127.0.0.1:5008'), app.config['IDENTITY'], get_db)

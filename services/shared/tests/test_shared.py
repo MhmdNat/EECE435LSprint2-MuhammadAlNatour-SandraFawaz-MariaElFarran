@@ -127,17 +127,7 @@ class PlaybookClientTests(unittest.TestCase):
 
 
 class AssetClientTests(unittest.TestCase):
-    def test_local_login_then_lookup(self):
-        client = assets.AssetClient('http://assets.invalid/mariaelfarran', FakeIdentity(), 'maria_admin', 'pw')
-        replies = [(200, {'data': {'access_token': 'local-token', 'expires_in': 3600}}), (200, {'data': {'id': 1}}),
-                   (404, {})]
-        with mock.patch.object(assets, 'call', side_effect=replies) as call:
-            self.assertTrue(client.exists(1))
-            self.assertFalse(client.exists(99))  # the cached local token is reused
-        self.assertEqual(call.call_args_list[0].args[1], 'http://assets.invalid/mariaelfarran/dev/login')
-        self.assertEqual(call.call_args_list[2].kwargs['token'], 'local-token')
-
-    def test_service1_token_without_local_credentials(self):
+    def test_lookup_uses_the_service1_service_token(self):
         client = assets.AssetClient('http://assets.invalid/mariaelfarran', FakeIdentity())
         with mock.patch.object(assets, 'call', return_value=(200, {})) as call:
             self.assertTrue(client.exists(1))
