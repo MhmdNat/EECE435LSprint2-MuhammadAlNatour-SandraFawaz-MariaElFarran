@@ -1,0 +1,225 @@
+# Sprint 2 compose skeleton (SPRINT2_PLAN.md section 4, Req 3). Owner: Muhammad Al Natour.
+# Each owner fills in their services' build sections via PR once the Dockerfiles exist.
+#
+#   cp .env.example .env            # fill in JWT_SECRET and SEED_PASSWORD (never commit .env)
+#   docker compose up -d            # after the Dockerfiles exist; also runs the one-shot bootstrap
+#   docker compose run --rm bootstrap   # re-run the bootstrap by hand if needed
+#
+# Secrets come only from .env (env_file); nothing secret is written in this file.
+# Inside the network services reach each other by service name (http://service1:5001, ...);
+# from the host use 127.0.0.1:500N, except Service 3 which is published on 15003.
+#
+# TODO(Req 3): build contexts are the repository root so an image can COPY services/shared and,
+# for 5/8, services/service1. Each owner adds services/serviceN/Dockerfile (python:3.12-slim,
+# non-root user, EXPOSE, CMD). The CMD should create the service's tables before starting
+# (run_all.py does this today with `flask --app app init-db` / `python -m serviceN.database`).
+
+name: secnet-backend
+
+x-service-env: &service-env
+  HOST: 0.0.0.0
+  IDENTITY_URL: http://service1:5001
+  AUDIT_URL: http://service5:5005
+  AUDIT_ADMIN_USERNAME: seed_admin
+  SERVICE_USERNAME: svc_muhammadalnatour
+  # Same password as the seeded accounts, like run_all.py. A separate SERVICE_PASSWORD could be
+  # added to .env / .env.example later and referenced here instead.
+  SERVICE_PASSWORD: ${SEED_PASSWORD}
+  PYTHONUNBUFFERED: "1"
+
+services:
+  # --- Sandra Fawaz: Services 1, 5, 8 ---------------------------------------------------------
+  # TODO(Sandra): one shared SQLite DB (shared volume, as below) or one DB per service.
+  # Services 5 and 8 authenticate through service1.auth, which reads the users table from
+  # DATABASE_PATH, so a split needs a code change in 5/8 first.
+  service1:
+    build:
+      context: .
+      dockerfile: services/service1/Dockerfile   # TODO(Req 3, Sandra): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5001"
+      DATABASE_PATH: /data/database.db
+    volumes:
+      - identity-data:/data
+    ports:
+      - "5001:5001"
+    networks: [secnet]
+
+  service5:
+    build:
+      context: .
+      dockerfile: services/service5/Dockerfile   # TODO(Req 3, Sandra): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5005"
+      DATABASE_PATH: /data/database.db
+    volumes:
+      - identity-data:/data
+    ports:
+      - "5005:5005"
+    networks: [secnet]
+
+  service8:
+    build:
+      context: .
+      dockerfile: services/service8/Dockerfile   # TODO(Req 3, Sandra): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5008"
+      DATABASE_PATH: /data/database.db
+    volumes:
+      - identity-data:/data
+    ports:
+      - "5008:5008"
+    networks: [secnet]
+
+  # --- Maria El Farran: Services 2, 6, 7 ------------------------------------------------------
+  service2:
+    build:
+      context: .
+      dockerfile: services/service2/Dockerfile   # TODO(Req 3, Maria): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5002"
+      ASSET_DATABASE: /data/service2.sqlite3
+    volumes:
+      - service2-data:/data
+    ports:
+      - "5002:5002"
+    networks: [secnet]
+
+  service6:
+    build:
+      context: .
+      dockerfile: services/service6/Dockerfile   # TODO(Req 3, Maria): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5006"
+      REPORT_DATABASE: /data/service6.sqlite3
+      REPORT_USERS_URL: http://service1:5001/users
+      REPORT_ASSETS_URL: http://service2:5002/mariaelfarran/assets
+      REPORT_INCIDENTS_URL: http://service3:5003/muhammadalnatour/incidents
+      REPORT_THREATS_URL: http://service4:5004/muhammadalnatour/threats
+      REPORT_ACTIVITY_URL: http://service5:5005/logs
+      REPORT_VULNERABILITIES_URL: http://service7:5007/mariaelfarran/vulnerabilities
+      # TODO(Maria): services/service6/sources.py only accepts http:// URLs on 127.0.0.1/localhost,
+      # so these service-name URLs are rejected with 503 until that check allows them.
+    volumes:
+      - service6-data:/data
+    ports:
+      - "5006:5006"
+    networks: [secnet]
+
+  service7:
+    build:
+      context: .
+      dockerfile: services/service7/Dockerfile   # TODO(Req 3, Maria): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5007"
+      # Own volume and file: no longer reads Service 2's assets.sqlite3 (the local default).
+      SECURITY_DATABASE: /data/service7.sqlite3
+      ASSET_BASE_URL: http://service2:5002
+      NOTIFICATION_URL: http://service8:5008
+    volumes:
+      - service7-data:/data
+    ports:
+      - "5007:5007"
+    networks: [secnet]
+
+  # --- Muhammad Al Natour: Services 3, 4, 9 ---------------------------------------------------
+  service3:
+    build:
+      context: .
+      dockerfile: services/service3/Dockerfile   # TODO(Req 3, Muhammad): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5003"
+      INCIDENT_DATABASE: /data/service3.sqlite3
+      ASSET_URL: http://service2:5002/mariaelfarran
+      NOTIFICATION_URL: http://service8:5008
+      PLAYBOOK_URL: http://service9:5009/muhammadalnatour
+    volumes:
+      - service3-data:/data
+    ports:
+      - "15003:5003"   # distinct host:container mapping (host 15003 -> container 5003)
+    networks: [secnet]
+
+  service4:
+    build:
+      context: .
+      dockerfile: services/service4/Dockerfile   # TODO(Req 3, Muhammad): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5004"
+      THREAT_DATABASE: /data/service4.sqlite3
+      NOTIFICATION_URL: http://service8:5008
+    volumes:
+      - service4-data:/data
+    ports:
+      - "5004:5004"
+    networks: [secnet]
+
+  service9:
+    build:
+      context: .
+      dockerfile: services/service9/Dockerfile   # TODO(Req 3, Muhammad): Dockerfile not written yet
+    env_file: .env
+    environment:
+      <<: *service-env
+      PORT: "5009"
+      PLAYBOOK_DATABASE: /data/service9.sqlite3
+    volumes:
+      - service9-data:/data
+    ports:
+      - "5009:5009"
+    networks: [secnet]
+
+  # --- One-shot bootstrap: what run_all.py does before/after starting Services 1, 5, 8 -----------
+  # Seeds the Service 1 test accounts (direct write to the Service 1 DB, hence the shared volume)
+  # and registers svc_muhammadalnatour through http://service1:5001. Safe to re-run.
+  bootstrap:
+    build:
+      context: .
+      # TODO(Req 3, Muhammad): reuse the Service 1 image if it also copies scripts/, or add a small
+      # scripts/Dockerfile.bootstrap with services/service1 + scripts/ in WORKDIR /app.
+      dockerfile: services/service1/Dockerfile
+    command: ["python", "scripts/bootstrap.py"]
+    env_file: .env
+    environment:
+      IDENTITY_URL: http://service1:5001
+      DATABASE_PATH: /data/database.db
+      AUDIT_ADMIN_USERNAME: seed_admin
+      BOOTSTRAP_TIMEOUT: "60"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - identity-data:/data
+    depends_on:
+      - service1
+      - service5
+      - service8
+    restart: "no"
+    networks: [secnet]
+
+networks:
+  secnet:
+    name: secnet   # fixed name so `docker network inspect secnet` works
+    driver: bridge
+
+volumes:
+  identity-data:   # Services 1, 5, 8 (shared DB until Sandra decides)
+  service2-data:
+  service3-data:
+  service4-data:
+  service6-data:
+  service7-data:
+  service9-data:
