@@ -349,6 +349,49 @@ s9_errors = [
                 ['Playbook creation', 'Response action creation', 'Response action update', 'Playbook deletion', 'Unauthorized access attempts']),
 ]
 
+# ---------------- Sprint 2 Req 5: HTTP status codes (Services 3, 4, 9) ----------------
+HOW_500 = ('Demo without any backdoor: stop the service, copy its SQLite file, drop the main table in the copy '
+           '(sqlite3 copy.db "DROP TABLE {table};"), restart with {env}=copy.db and send this request. '
+           'The body is only "Internal server error"; the traceback is written to the service log, never to the response.')
+HOW_503 = ('Run the full stack, then stop the dependency ({dep}, e.g. "docker stop {dep}") and send this request: '
+           '{why} The body is the generic "A dependent service is unavailable; try again later".')
+
+
+def status_codes(prefix, request, collection, sample, other_role, table, env, dep503, why503, body503):
+    """Requests for each of 400/401/403/404/500/503 for one service; request(name, method, path, desc, status, role, body)."""
+    return [
+        request(f'{prefix}.1 400 Bad request', 'POST', collection, 'Validation error: empty JSON object.', 400, 'admin', {}),
+        request(f'{prefix}.2 401 Unauthorized', 'GET', collection, 'No Authorization header, so the caller is not authenticated.', 401),
+        request(f'{prefix}.3 403 Forbidden', 'GET', collection, 'Valid token but the employee role is not allowed here.', 403, other_role),
+        request(f'{prefix}.4 404 Not found', 'GET', sample + '/999999', 'Well-formed ID that does not exist.', 404, 'admin'),
+        request(f'{prefix}.5 404 ID beyond integer range', 'GET', sample + '/99999999999999999999',
+                'ID larger than SQLite supports is treated as not found, not as a server error.', 404, 'admin'),
+        request(f'{prefix}.6 500 Internal server error', 'GET', collection, HOW_500.format(table=table, env=env), 500, 'admin',
+                tests=["pm.test('Generic message, no traceback or paths', () => { const j = pm.response.json(); "
+                       "pm.expect(j.message).to.eql('Internal server error'); "
+                       "pm.expect(pm.response.text()).to.not.match(/Traceback|sqlite|[.]py|File /); });"]),
+        request(f'{prefix}.7 503 Service unavailable', 'POST', collection, HOW_503.format(dep=dep503, why=why503), 503, 'admin', body503),
+    ]
+
+
+status_folder = {'name': 'Sprint2 – Status codes', 'item': [
+    {'name': 'Service 3 - Incident Management', 'item': status_codes(
+        '3', lambda name, method, path, desc, status, role=None, body=None, tests=(): req(
+            name, method, path, desc, status, '{{token_' + role + '}}' if role else None, body, tests=tests),
+        '/incidents', '/incidents', 'employee', 'incidents', 'INCIDENT_DATABASE', 'service2',
+        'creating an incident verifies the affected asset in Service 2.',
+        {'title': 'Phishing email', 'description': 'Reported by an employee', 'category': 'Phishing',
+         'severity': 'High', 'affected_asset_id': 1})},
+    {'name': 'Service 4 - Threat Intelligence', 'item': status_codes(
+        '4', s4, '/threats', '/threats', 'employee', 'threats', 'THREAT_DATABASE', 'service5',
+        'every write sends an audit event to Service 5.',
+        {'threat_type': 'IP Address', 'threat_value': '203.0.113.9', 'description': 'Status-code demo',
+         'severity': 'Low', 'source': 'Demo'})},
+    {'name': 'Service 9 - Security Playbooks', 'item': status_codes(
+        '9', s9, '/playbooks', '/playbooks', 'employee', 'playbooks', 'PLAYBOOK_DATABASE', 'service5',
+        'every write sends an audit event to Service 5.',
+        {'name': 'Status code demo', 'description': 'x', 'incident_category': 'Other', 'severity': 'Low'})}]}
+
 collection = {
     'info': {'name': f'{AUTHOR} - Services 3, 4, 9',
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
@@ -364,6 +407,7 @@ collection = {
                  {'key': 's4_url', 'value': 'http://127.0.0.1:5004', 'type': 'string'},
                  {'key': 's9_url', 'value': 'http://127.0.0.1:5009', 'type': 'string'}],
     'item': [{'name': '0 Setup - Service 1 login (run first)', 'item': setup},
+             status_folder,
              {'name': 'Service 3 - Incident Management (port 5003)',
               'item': [{'name': '1 Incident lifecycle', 'item': lifecycle},
                        {'name': '2 Error handling', 'item': errors}]},

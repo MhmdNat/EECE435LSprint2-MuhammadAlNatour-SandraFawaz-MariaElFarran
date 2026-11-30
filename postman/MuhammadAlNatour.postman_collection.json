@@ -456,6 +456,764 @@
       ]
     },
     {
+      "name": "Sprint2 \u2013 Status codes",
+      "item": [
+        {
+          "name": "Service 3 - Incident Management",
+          "item": [
+            {
+              "name": "3.1 400 Bad request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s3_url}}/muhammadalnatour/incidents",
+                "description": "Validation error: empty JSON object. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.2 401 Unauthorized",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s3_url}}/muhammadalnatour/incidents",
+                "description": "No Authorization header, so the caller is not authenticated. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.3 403 Forbidden",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s3_url}}/muhammadalnatour/incidents",
+                "description": "Valid token but the employee role is not allowed here. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_employee}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.4 404 Not found",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s3_url}}/muhammadalnatour/incidents/999999",
+                "description": "Well-formed ID that does not exist. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.5 404 ID beyond integer range",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s3_url}}/muhammadalnatour/incidents/99999999999999999999",
+                "description": "ID larger than SQLite supports is treated as not found, not as a server error. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.6 500 Internal server error",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s3_url}}/muhammadalnatour/incidents",
+                "description": "Demo without any backdoor: stop the service, copy its SQLite file, drop the main table in the copy (sqlite3 copy.db \"DROP TABLE incidents;\"), restart with INCIDENT_DATABASE=copy.db and send this request. The body is only \"Internal server error\"; the traceback is written to the service log, never to the response. Expected HTTP status: 500. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 500', () => pm.response.to.have.status(500));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });",
+                      "pm.test('Generic message, no traceback or paths', () => { const j = pm.response.json(); pm.expect(j.message).to.eql('Internal server error'); pm.expect(pm.response.text()).to.not.match(/Traceback|sqlite|[.]py|File /); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.7 503 Service unavailable",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s3_url}}/muhammadalnatour/incidents",
+                "description": "Run the full stack, then stop the dependency (service2, e.g. \"docker stop service2\") and send this request: creating an incident verifies the affected asset in Service 2. The body is the generic \"A dependent service is unavailable; try again later\". Expected HTTP status: 503. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Phishing email\",\n  \"description\": \"Reported by an employee\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"affected_asset_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Service 4 - Threat Intelligence",
+          "item": [
+            {
+              "name": "4.1 400 Bad request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Validation error: empty JSON object. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2 401 Unauthorized",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "No Authorization header, so the caller is not authenticated. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3 403 Forbidden",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Valid token but the employee role is not allowed here. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_employee}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.4 404 Not found",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/999999",
+                "description": "Well-formed ID that does not exist. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.5 404 ID beyond integer range",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats/99999999999999999999",
+                "description": "ID larger than SQLite supports is treated as not found, not as a server error. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.6 500 Internal server error",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Demo without any backdoor: stop the service, copy its SQLite file, drop the main table in the copy (sqlite3 copy.db \"DROP TABLE threats;\"), restart with THREAT_DATABASE=copy.db and send this request. The body is only \"Internal server error\"; the traceback is written to the service log, never to the response. Expected HTTP status: 500. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 500', () => pm.response.to.have.status(500));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });",
+                      "pm.test('Generic message, no traceback or paths', () => { const j = pm.response.json(); pm.expect(j.message).to.eql('Internal server error'); pm.expect(pm.response.text()).to.not.match(/Traceback|sqlite|[.]py|File /); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.7 503 Service unavailable",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s4_url}}/muhammadalnatour/threats",
+                "description": "Run the full stack, then stop the dependency (service5, e.g. \"docker stop service5\") and send this request: every write sends an audit event to Service 5. The body is the generic \"A dependent service is unavailable; try again later\". Expected HTTP status: 503. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"threat_type\": \"IP Address\",\n  \"threat_value\": \"203.0.113.9\",\n  \"description\": \"Status-code demo\",\n  \"severity\": \"Low\",\n  \"source\": \"Demo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Service 9 - Security Playbooks",
+          "item": [
+            {
+              "name": "9.1 400 Bad request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Validation error: empty JSON object. Expected HTTP status: 400. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9.2 401 Unauthorized",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "No Authorization header, so the caller is not authenticated. Expected HTTP status: 401. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9.3 403 Forbidden",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Valid token but the employee role is not allowed here. Expected HTTP status: 403. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_employee}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9.4 404 Not found",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/999999",
+                "description": "Well-formed ID that does not exist. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9.5 404 ID beyond integer range",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks/99999999999999999999",
+                "description": "ID larger than SQLite supports is treated as not found, not as a server error. Expected HTTP status: 404. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9.6 500 Internal server error",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Demo without any backdoor: stop the service, copy its SQLite file, drop the main table in the copy (sqlite3 copy.db \"DROP TABLE playbooks;\"), restart with PLAYBOOK_DATABASE=copy.db and send this request. The body is only \"Internal server error\"; the traceback is written to the service log, never to the response. Expected HTTP status: 500. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 500', () => pm.response.to.have.status(500));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });",
+                      "pm.test('Generic message, no traceback or paths', () => { const j = pm.response.json(); pm.expect(j.message).to.eql('Internal server error'); pm.expect(pm.response.text()).to.not.match(/Traceback|sqlite|[.]py|File /); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "9.7 503 Service unavailable",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{s9_url}}/muhammadalnatour/playbooks",
+                "description": "Run the full stack, then stop the dependency (service5, e.g. \"docker stop service5\") and send this request: every write sends an audit event to Service 5. The body is the generic \"A dependent service is unavailable; try again later\". Expected HTTP status: 503. Developed by Muhammad Al Natour.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Status code demo\",\n  \"description\": \"x\",\n  \"incident_category\": \"Other\",\n  \"severity\": \"Low\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                      "pm.test('Consistent response envelope', () => pm.expect(pm.response.json()).to.have.property('status'));",
+                      "pm.test('Error format', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('error'); pm.expect(j.message).to.be.a('string'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Service 3 - Incident Management (port 5003)",
       "item": [
         {

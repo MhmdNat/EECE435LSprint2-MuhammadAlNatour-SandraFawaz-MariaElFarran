@@ -91,7 +91,7 @@ def create_app(config=None):
         data = repository.list()
         return jsonify(status='success', count=len(data), data=data)
 
-    @app.get(PREFIX + '/incidents/<int:incident_id>')
+    @app.get(PREFIX + '/incidents/<int(max=9223372036854775807):incident_id>')
     @roles_allowed('admin', 'analyst', 'employee', 'auditor')
     def get_incident(incident_id):
         visible_incident(incident_id)
@@ -101,7 +101,7 @@ def create_app(config=None):
                                                                                 incident['severity'])
         return jsonify(status='success', data=incident)
 
-    @app.put(PREFIX + '/incidents/<int:incident_id>/assign')
+    @app.put(PREFIX + '/incidents/<int(max=9223372036854775807):incident_id>/assign')
     @roles_allowed('admin')
     def assign_incident(incident_id):
         incident, previous = repository.assign(incident_id, request.get_json())
@@ -114,7 +114,7 @@ def create_app(config=None):
             'Incident Assignment', incident['severity'])
         return jsonify(status='success', message='Incident assigned', data=incident, notification=delivery)
 
-    @app.put(PREFIX + '/incidents/<int:incident_id>/status')
+    @app.put(PREFIX + '/incidents/<int(max=9223372036854775807):incident_id>/status')
     @roles_allowed('admin', 'analyst')
     def update_status(incident_id):
         visible_incident(incident_id)
@@ -128,7 +128,7 @@ def create_app(config=None):
                   'Information', g.user['id'])
         return jsonify(status='success', message='Incident status updated', data=incident)
 
-    @app.post(PREFIX + '/incidents/<int:incident_id>/notes')
+    @app.post(PREFIX + '/incidents/<int(max=9223372036854775807):incident_id>/notes')
     @roles_allowed('admin', 'analyst')
     def add_note(incident_id):
         visible_incident(incident_id)
