@@ -1,0 +1,18 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+
+# service1.database needs only Werkzeug (password hashing); bootstrap.py itself is standard library.
+RUN pip install Werkzeug==3.1.9 \
+    && useradd --system --create-home --uid 10001 appuser \
+    && mkdir /data && chown appuser:appuser /data
+
+# Layout matches bootstrap.py: ROOT=/app, it runs `python -m service1.database` with cwd /app/services.
+WORKDIR /app
+COPY services/service1 /app/services/service1
+COPY scripts/bootstrap.py /app/scripts/bootstrap.py
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
+CMD ["python", "scripts/bootstrap.py"]
