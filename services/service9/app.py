@@ -67,19 +67,19 @@ def create_app(config=None):
         data = playbooks.list(request.args.to_dict())
         return jsonify(status='success', count=len(data), data=data)
 
-    @app.get(PREFIX + '/playbooks/<int:playbook_id>')
+    @app.get(PREFIX + '/playbooks/<int(max=9223372036854775807):playbook_id>')
     @roles_allowed('admin', 'analyst', 'auditor')
     def get_playbook(playbook_id):
         return jsonify(status='success', data=playbooks.details(playbook_id))
 
-    @app.delete(PREFIX + '/playbooks/<int:playbook_id>')
+    @app.delete(PREFIX + '/playbooks/<int(max=9223372036854775807):playbook_id>')
     @roles_allowed('admin')
     def delete_playbook(playbook_id):
         playbook = playbooks.delete(playbook_id)
         log_event('Playbook deletion', f"Playbook {playbook_id} '{playbook['name']}' deleted", 'Warning', g.user['id'])
         return jsonify(status='success', message='Playbook deleted', deleted_id=playbook_id)
 
-    @app.post(PREFIX + '/playbooks/<int:playbook_id>/actions')
+    @app.post(PREFIX + '/playbooks/<int(max=9223372036854775807):playbook_id>/actions')
     @roles_allowed('admin', 'analyst')
     def add_action(playbook_id):
         playbooks.get(playbook_id)
@@ -88,7 +88,7 @@ def create_app(config=None):
                   g.user['id'])
         return jsonify(status='success', message='Response action added', data=action), 201
 
-    @app.put(PREFIX + '/actions/<int:action_id>/status')
+    @app.put(PREFIX + '/actions/<int(max=9223372036854775807):action_id>/status')
     @roles_allowed('admin', 'analyst')
     def update_action_status(action_id):
         try:
@@ -101,7 +101,7 @@ def create_app(config=None):
                   f"assigned to {action['assigned_user_id']}", 'Information', g.user['id'])
         return jsonify(status='success', message='Response action updated', data=action)
 
-    @app.get(PREFIX + '/actions/<int:action_id>/history')
+    @app.get(PREFIX + '/actions/<int(max=9223372036854775807):action_id>/history')
     @roles_allowed('admin', 'analyst', 'auditor')
     def action_history(action_id):
         data = actions.history(action_id)
