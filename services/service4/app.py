@@ -84,12 +84,12 @@ def create_app(config=None):
         data = repository.search(request.args.to_dict())
         return jsonify(status='success', count=len(data), data=data)
 
-    @app.get(PREFIX + '/threats/<int:threat_id>')
+    @app.get(PREFIX + '/threats/<int(max=9223372036854775807):threat_id>')
     @roles_allowed('admin', 'analyst', 'auditor')
     def get_threat(threat_id):
         return jsonify(status='success', data=repository.get(threat_id))
 
-    @app.put(PREFIX + '/threats/<int:threat_id>')
+    @app.put(PREFIX + '/threats/<int(max=9223372036854775807):threat_id>')
     @roles_allowed('admin')
     def update_threat(threat_id):
         repository.get(threat_id)
@@ -100,7 +100,7 @@ def create_app(config=None):
                   'Information', g.user['id'])
         return jsonify(status='success', message='Threat indicator updated', data=after)
 
-    @app.delete(PREFIX + '/threats/<int:threat_id>')
+    @app.delete(PREFIX + '/threats/<int(max=9223372036854775807):threat_id>')
     @roles_allowed('admin')
     def delete_threat(threat_id):
         threat = repository.delete(threat_id)
