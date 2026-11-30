@@ -138,7 +138,7 @@ services:
   service3:
     build:
       context: .
-      dockerfile: services/service3/Dockerfile   # TODO(Req 3, Muhammad): Dockerfile not written yet
+      dockerfile: services/service3/Dockerfile
     env_file: .env
     environment:
       <<: *service-env
@@ -156,7 +156,7 @@ services:
   service4:
     build:
       context: .
-      dockerfile: services/service4/Dockerfile   # TODO(Req 3, Muhammad): Dockerfile not written yet
+      dockerfile: services/service4/Dockerfile
     env_file: .env
     environment:
       <<: *service-env
@@ -172,7 +172,7 @@ services:
   service9:
     build:
       context: .
-      dockerfile: services/service9/Dockerfile   # TODO(Req 3, Muhammad): Dockerfile not written yet
+      dockerfile: services/service9/Dockerfile
     env_file: .env
     environment:
       <<: *service-env
@@ -190,9 +190,7 @@ services:
   bootstrap:
     build:
       context: .
-      # TODO(Req 3, Muhammad): reuse the Service 1 image if it also copies scripts/, or add a small
-      # scripts/Dockerfile.bootstrap with services/service1 + scripts/ in WORKDIR /app.
-      dockerfile: services/service1/Dockerfile
+      dockerfile: scripts/Dockerfile.bootstrap
     command: ["python", "scripts/bootstrap.py"]
     env_file: .env
     environment:
