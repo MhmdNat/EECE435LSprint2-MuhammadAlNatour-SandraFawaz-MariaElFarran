@@ -25,13 +25,15 @@ test:
 coverage:
 	"$(PYTHON)" -m pytest --cov=. --cov-report=term-missing --cov-report=html
 
-# profile: placeholder until profiling/workload.py exists (Req 4)
+# profile: run the Req 4 workload in every mode into profiling/results/$(PHASE) (PHASE=before|after)
+# Use the same ARGS (N/seed) for before and after, e.g. make profile PHASE=after ARGS="--n 1000 --seed 435"
+PHASE ?= before
+ARGS  ?=
 profile:
-ifneq ($(wildcard profiling/workload.py),)
-	"$(PYTHON)" profiling/workload.py
-else
-	@echo "profiling/workload.py not found - profiling is added in a later task."
-endif
+	"$(PYTHON)" profiling/workload.py --mode plain   --out profiling/results/$(PHASE) $(ARGS)
+	"$(PYTHON)" profiling/workload.py --mode cprofile --out profiling/results/$(PHASE) $(ARGS)
+	"$(PYTHON)" profiling/workload.py --mode line    --out profiling/results/$(PHASE) $(ARGS)
+	"$(PYTHON)" profiling/workload.py --mode memory  --out profiling/results/$(PHASE) $(ARGS)
 
 # docker-build: build the service image (context = repo root so services/shared is included)
 docker-build:
