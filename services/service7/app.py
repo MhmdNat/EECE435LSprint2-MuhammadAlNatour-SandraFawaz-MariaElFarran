@@ -71,4 +71,4 @@ def create_app(config=None):
         if not rows: repo.get(record_id)
         return jsonify(status='success',data=[dict(r) for r in rows])
     return app
-if __name__=='__main__': create_app().run(host='127.0.0.1',port=5007,debug=False)
+if __name__=='__main__': create_app().run(host=os.environ.get('HOST','127.0.0.1'),port=int(os.environ.get('PORT','5007')),debug=False)

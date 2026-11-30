@@ -10,7 +10,6 @@ instance/logs/<service>.log; press Ctrl+C to stop every service.
 """
 import argparse
 import getpass
-import json
 import os
 import secrets
 import socket
@@ -18,12 +17,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from urllib import error, request
+
+from scripts.bootstrap import SERVICE_ACCOUNT, register_service_account, seed_test_users
 
 ROOT = Path(__file__).resolve().parent
 SERVICES = ROOT / 'services'
 INSTANCE = ROOT / 'instance'
-SERVICE_ACCOUNT = 'svc_muhammadalnatour'
 
 # (name, port, folder to run in, command after the Python executable)
 SPECS = [
@@ -47,18 +46,6 @@ def listening(port):
         return connection.connect_ex(('127.0.0.1', port)) == 0
 
 
-def call(method, url, token=None, body=None):
-    headers = {'Content-Type': 'application/json'}
-    if token:
-        headers['Authorization'] = 'Bearer ' + token
-    data = json.dumps(body).encode() if body is not None else None
-    try:
-        with request.urlopen(request.Request(url, data=data, headers=headers, method=method), timeout=10) as r:
-            return r.status, json.loads(r.read() or b'{}')
-    except error.HTTPError as r:
-        return r.code, json.loads(r.read() or b'{}')
-
-
 def environment(password):
     INSTANCE.mkdir(exist_ok=True)
     secret_file = INSTANCE / 'jwt_secret.txt'
@@ -80,7 +67,7 @@ def initialize(env):
         result = subprocess.run([sys.executable, *arguments], cwd=cwd, env=env, capture_output=True, text=True)
         if result.returncode:
             sys.exit(f'Setup failed in {cwd}:\n{result.stderr[-2000:]}')
-    run(SERVICES, '-m', 'service1.database', '--seed-test-users')
+    seed_test_users(env)
     run(SERVICES, '-m', 'service5.database')
     run(SERVICES, '-m', 'service8.database')
     for name in ('service2', 'service7', 'service3', 'service4', 'service9', 'service6'):
@@ -90,6 +77,7 @@ def initialize(env):
 def start(spec, env, logs):
     name, port, cwd, command = spec
     log = (logs / f'{name}.log').open('a')
+    env = {**env, 'HOST': '127.0.0.1', 'PORT': str(port)}  # local runs always bind 127.0.0.1:<own port>
     process = subprocess.Popen([sys.executable, *command], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
     deadline = time.monotonic() + 20
     while not listening(port):
@@ -99,19 +87,6 @@ def start(spec, env, logs):
         time.sleep(0.2)
     print(f'  {name:<9} http://127.0.0.1:{port}')
     return process, log
-
-
-def register_service_account(password):
-    """Create the service account through Service 1 (as seed_admin) if it does not exist yet."""
-    status, body = call('POST', 'http://127.0.0.1:5001/users/login',
-                        body={'identifier': 'seed_admin', 'password': password})
-    if status != 200:
-        print('  ! seed_admin could not log in; register the service account with Postman setup.')
-        return
-    status, _ = call('POST', 'http://127.0.0.1:5001/users/register', body['data']['token'], {
-        'full_name': 'Service account', 'username': SERVICE_ACCOUNT, 'email': SERVICE_ACCOUNT + '@example.com',
-        'password': password, 'department': 'Security', 'role': 'Security Administrator'})
-    print('  service account ' + {201: 'registered', 409: 'already exists'}.get(status, f'not registered (HTTP {status})'))
 
 
 def main():
