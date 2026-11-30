@@ -1,4 +1,5 @@
 from datetime import date
+import os
 import re
 
 from flask import Flask, g, jsonify, request
@@ -179,4 +180,4 @@ def api_get_logs_by_user(user_id):
 
 if __name__ == "__main__":
     auth.get_signing_secret()
-    app.run(host="127.0.0.1", port=5005)
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "5005")))

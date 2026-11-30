@@ -139,4 +139,4 @@ def create_app(config=None):
 
 
 if __name__ == '__main__':
-    create_app().run(host='127.0.0.1', port=5003, debug=False)
+    create_app().run(host=os.environ.get('HOST', '127.0.0.1'), port=int(os.environ.get('PORT', '5003')), debug=False)

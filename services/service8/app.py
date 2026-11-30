@@ -227,4 +227,4 @@ def api_delete_notification(notification_id):
 
 if __name__ == "__main__":
     auth.get_signing_secret()
-    app.run(host="127.0.0.1", port=5008)
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "5008")))

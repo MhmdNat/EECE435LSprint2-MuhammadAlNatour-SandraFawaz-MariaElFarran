@@ -69,4 +69,4 @@ def create_app(config=None):
             generated_by={'id':g.user['id'],'role':g.user['role']},data=data,
             sources=service.provenance,audit_pending=app.config['AUDIT'].pending() if hasattr(app.config['AUDIT'],'pending') else 0)
     return app
-if __name__=='__main__':create_app().run(host='127.0.0.1',port=5006,debug=False)
+if __name__=='__main__':create_app().run(host=os.environ.get('HOST','127.0.0.1'),port=int(os.environ.get('PORT','5006')),debug=False)
